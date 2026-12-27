@@ -64859,6 +64859,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: nhrms.in
+  name: N Human Resources & Management Systems
+  website: https://nhrms.in/
+  ats: zoho_recruit
+  ats_slug: nhrms.zohorecruit.in
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-27T09:31:17.730607Z'
 - id: nianticspatial.com
   name: Niantic Spatial
   website: https://nianticspatial.com/
@@ -68932,6 +68941,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: osmos.ai
+  name: Osmos.ai
+  website: https://osmos.ai/
+  ats: zoho_recruit
+  ats_slug: osmos.zohorecruit.in
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-27T09:31:17.730607Z'
 - id: ostrom.de
   name: Ostrom
   website: https://ostrom.de/
@@ -74459,6 +74478,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: prioritycommerce.zohorecruit.com.zoho_recruit
+  name: Priority IDC Private Limited
+  ats: zoho_recruit
+  ats_slug: prioritycommerce.zohorecruit.com
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-27T09:31:17.730607Z'
 - id: priorlabs.ai
   name: Prior Labs
   website: https://priorlabs.ai/
