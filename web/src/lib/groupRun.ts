@@ -4,6 +4,7 @@ import { handOver } from './apply'
 import { loadBank, loadTemplate } from './byok'
 import { savedDescription } from './details'
 import { MAX_GROUP, pausedCompanies, type Candidate } from './group'
+import { askLater } from './groupAsk'
 import { sendGroup } from './helper'
 import { tailorFor } from './makeResume'
 import { jobCountry } from './places'
@@ -60,4 +61,5 @@ export async function openInHelper(ready: Made[], profile: Profile | null, track
     if (how === 'not supported') throw new Error(`The helper cannot open the form for ${job.title} at ${m.c.company}. Untick it.`)
   }
   if (!(await sendGroup({ jobs: ready.map((m) => ({ id: m.c.job.id, score: m.c.score })), paused: pausedCompanies(tracker).slice(0, 500) }))) throw new Error('The Apply Helper did not answer.')
+  askLater(ready.map(({ c }) => ({ id: c.job.id, title: c.job.title, company: c.company, apply_url: c.job.apply_url, location: c.job.locations.slice(0, 2).join(', ') })), new Date())
 }

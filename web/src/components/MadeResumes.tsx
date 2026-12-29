@@ -1,4 +1,4 @@
-import { Download, Trash2 } from 'lucide-react'
+import { Check, Download, Trash2 } from 'lucide-react'
 import { letterReady } from '../lib/apply'
 import { download, pdfBlob } from '../lib/tailor'
 import type { Saved } from '../lib/vault'
@@ -7,12 +7,12 @@ import { Card, CardHeader } from './ui'
 const file = (f: NonNullable<Saved['resume']>) => download(f.name, new Blob([pdfBlob(f.base64)], { type: f.type }))
 
 /** Resumes made for a job the user has not applied to, newest first. */
-export function MadeResumes({ list, onDelete }: { list: Saved[]; onDelete: (id: string) => void }) {
+export function MadeResumes({ list, onApplied, onDelete }: { list: Saved[]; onApplied: (a: Saved) => void; onDelete: (id: string) => void }) {
   if (!list.length) return null
   return (
     <Card className="overflow-hidden">
-      <CardHeader title="Resumes you made" sub="For jobs you have not applied to yet." />
-      <ul className="divide-y divide-line border-t border-line">
+      <CardHeader title={`Resumes you made (${list.length})`} sub="Not marked as applied yet. Sent one? Press I applied, and it moves to Applied with its resume." />
+      <ul className="max-h-[28rem] divide-y divide-line overflow-y-auto border-t border-line">
         {list.map((a) => (
           <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
             <div className="min-w-0 flex-1 basis-56">
@@ -34,6 +34,9 @@ export function MadeResumes({ list, onDelete }: { list: Saved[]; onDelete: (id: 
                   <Download className="size-4" aria-hidden /> Letter
                 </button>
               )}
+              <button type="button" onClick={() => onApplied(a)} aria-label={`I applied for ${a.title} at ${a.company}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3 text-[13px] font-semibold text-white hover:bg-[#27272a]">
+                <Check className="size-4" aria-hidden /> I applied
+              </button>
               <button type="button" onClick={() => window.confirm(`Delete the resume for "${a.title}"?`) && onDelete(a.id)} aria-label={`Delete the resume for ${a.title}`} className="grid size-9 place-items-center rounded-lg text-faint hover:bg-subtle hover:text-ink">
                 <Trash2 className="size-4" aria-hidden />
               </button>

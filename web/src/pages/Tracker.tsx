@@ -181,6 +181,11 @@ export function Tracker({ tracker, now, feed, saved, openJob, initial = 'all' }:
     tracker.update((t) => move(t, it.id, stage, new Date()))
     if (it.stage === 'saved' && stage !== 'saved') void noteApplied(it, new Date()).then(reload).catch(() => undefined)
   }
+  const applied = (a: Saved) => {
+    const now = new Date()
+    const s = { id: a.id, title: a.title, company: a.company, apply_url: a.applyUrl }
+    void noteApplied(s, now).catch(() => undefined).then(() => tracker.update((t) => move(t, a.id, 'applied', now, s)))
+  }
   const drop = (it: Tracked) => {
     if ((it.stage !== 'saved' || it.note || kept.has(it.id)) && !window.confirm(`Remove "${it.title}" from the tracker? Its note, history and the copy of what you sent go too.`)) return
     if (saved.items.has(it.id)) saved.toggle(it.id)
@@ -278,6 +283,7 @@ export function Tracker({ tracker, now, feed, saved, openJob, initial = 'all' }:
           <span className="font-semibold text-ink">{answered}</span> answered{sent >= 10 && ` (${Math.round((100 * answered) / sent)}%)`}
         </p>
       )}
+      <MadeResumes list={made} onApplied={applied} onDelete={(id) => void dropSaved(id).then(reload)} />
       {total ? (
         <>
           <div role="group" aria-label="Show stage" className="flex flex-wrap gap-2">
@@ -333,7 +339,6 @@ export function Tracker({ tracker, now, feed, saved, openJob, initial = 'all' }:
           </EmptyState>
         </Card>
       )}
-      <MadeResumes list={made} onDelete={(id) => void dropSaved(id).then(reload)} />
       {posts.length > 0 && (
         <Card className="overflow-hidden">
           <CardHeader title="Saved hiring posts" sub="Posts you pasted on the Hiring posts page." />

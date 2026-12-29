@@ -75,6 +75,10 @@ while the panel is open. It is off at first, because some sites save what is typ
 **The quick way:** on the **Jobs** page tick up to 10 jobs, press **Fill applications**, then **Start filling** in the small
 window. Jobs without a box are on systems the helper cannot fill; **Show only jobs with a box** hides them.
 
+When you come back, JobScoop asks which ones you applied to. **Applied** moves the job to Applied in your Tracker, with
+its resume. **I submitted it** in the small window does the same and also keeps your answers. Until then the resumes
+are at the top of the Tracker, under **Resumes you made**.
+
 Or from your saved jobs:
 
 1. In JobScoop open **Tracker**, then **Apply to a group**. Tick saved jobs. Or add **favourite companies**:

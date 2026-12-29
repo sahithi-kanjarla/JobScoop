@@ -325,6 +325,28 @@ const parts = {
     assert.equal(b.asked.length, 2)
     assert.deepEqual(b.received, [])
     assert.ok(!JSON.stringify(await b.store()).includes('gsk_'), 'the AI key never reaches the helper')
+    // The resume waits at the top of the Tracker, and the user is asked when they are back.
+    const file = 'Alex Example - Quillmark - Resume.pdf'
+    await site.bringToFront()
+    await site.goto(`${SITE}#/tracker`)
+    await site.getByRole('heading', { name: 'Resumes you made (1)' }).waitFor()
+    assert.equal(await site.getByRole('dialog').count(), 0, 'not asked while the forms are still being filled')
+    await site.evaluate(() => {
+      const k = 'jobscoop:group-asked'
+      localStorage.setItem(k, JSON.stringify(JSON.parse(localStorage.getItem(k)).map((a) => ({ ...a, at: new Date(Date.parse(a.at) - 60_000).toISOString() }))))
+      window.dispatchEvent(new Event('focus'))
+    })
+    await site.getByRole('dialog', { name: 'Which ones did you apply to?' }).waitFor()
+    await b.shot(site, 'asked')
+    await site.setViewportSize({ width: 390, height: 844 })
+    await b.shot(site, 'asked-phone')
+    await site.getByRole('button', { name: /^Yes, I applied for/ }).click()
+    await site.getByText('What you sent').click()
+    await site.getByRole('button', { name: file }).waitFor()
+    assert.equal(await site.getByRole('heading', { name: /Resumes you made/ }).count(), 0)
+    await site.reload()
+    await site.getByText('What you sent').waitFor()
+    assert.equal(await site.getByRole('dialog').count(), 0, 'asked once')
   },
 }
 

@@ -23,7 +23,7 @@ export function FillBar({ chosen, profile, tracker, onClear }: { chosen: Candida
       if (!good.length) return say(left)
       setBusy('Opening the Apply Helper…')
       await openInHelper(good, profile, tracker)
-      say(`Now press Start filling in the small window. Keep this tab open: it writes the answers to written questions.${left && ` Left out: ${left}`}`)
+      say(`Now press Start filling in the small window. Keep this tab open: it writes the answers to written questions, and asks which ones you applied to. The resumes are in your Tracker.${left && ` Left out: ${left}`}`)
     } catch (e) {
       say((e as Error).message)
     } finally {

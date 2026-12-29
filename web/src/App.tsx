@@ -28,6 +28,7 @@ import { PAGES, parseRoute, type Page } from './routes'
 import { AnswerQuestions } from './components/AnswerQuestions'
 import { AutoDrafts } from './components/AutoDrafts'
 import { ApplyPrompt } from './components/ApplyPrompt'
+import { GroupPrompt } from './components/GroupPrompt'
 import { feedId, pullRecords } from './lib/helper'
 import { readPosting } from './lib/postings'
 import { keepRecord, noteApplied } from './lib/vault'
@@ -299,6 +300,11 @@ export default function App() {
     feed: ready ? { generatedAt: ready.feed.generated_at, companies: Object.keys(ready.feed.companies).length, sample: ready.sample } : undefined,
   }
 
+  const markApplied = (s: JobSnapshot) => {
+    // First the copy of what was sent, so the Tracker shows it as soon as the job moves.
+    void noteApplied(s, new Date()).catch(() => undefined).then(() => tracker.update((t) => move(t, s.id, 'applied', new Date(), s)))
+  }
+
   let body: React.ReactNode
   // These pages need no jobs, so they also work when the feed does not load.
   if (route.page === 'help') body = <Guide />
@@ -369,12 +375,12 @@ export default function App() {
       <AutoDrafts />
       <Notices sync={sync} onProfile={route.page === 'profile'} />
       {undo && <UndoToast item={undo} onClose={closeUndo} onUndo={() => (notForMe.remove(undo.id), setUndo(null))} />}
+      {!askApplied && <GroupPrompt tracker={tracker.data} onApplied={markApplied} />}
       {askApplied && (
         <ApplyPrompt
           job={askApplied}
           onYes={() => {
-            tracker.update((t) => move(t, askApplied.id, 'applied', new Date(), askApplied))
-            void noteApplied(askApplied, new Date()).catch(() => undefined)
+            markApplied(askApplied)
             setAskApplied(null)
           }}
           onNo={() => setAskApplied(null)}

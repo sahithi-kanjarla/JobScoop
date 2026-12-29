@@ -86,7 +86,7 @@ try {
   assert.ok(!Object.keys(await worker.evaluate(() => chrome.storage.local.get(null))).some((k) => k.startsWith('pack:')), 'nothing goes to the helper')
   const other_ = await context.newPage()
   await other_.goto(`${SITE}#/tracker`)
-  await other_.getByRole('heading', { name: 'Resumes you made' }).waitFor()
+  await other_.getByRole('heading', { name: /^Resumes you made/ }).waitFor()
   await other_.getByRole('button', { name: 'Resume', exact: true }).waitFor()
   assert.equal(await other_.getByRole('heading', { name: /^Applied/ }).count(), 0)
   for (const [w, n] of [[390, 'phone'], [1100, 'desktop']]) {
