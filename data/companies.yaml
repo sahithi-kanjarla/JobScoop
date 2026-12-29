@@ -28814,6 +28814,7 @@
   sources:
   - career-ops
   - discovered
+  - yc:Summer 2023
   first_seen_at: '2026-12-28T10:26:33.231341Z'
 - id: diligencesquared.com
   name: DiligenceSquared
@@ -35145,6 +35146,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-24T19:45:30.624267Z'
+- id: fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com-cx.oracle
+  name: Nokia
+  ats: oracle
+  ats_slug: fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-29T10:04:58.179633Z'
 - id: fa-extu-saasfaprod1.fa.ocs.oraclecloud.com-cx.oracle
   name: Akamai
   ats: oracle
@@ -40339,6 +40349,15 @@
   location: Pittsburgh, PA, USA; Austin, TX, USA
   sources:
   - yc:Winter 2016
+- id: geduglobal-iabmbn.fa.ocs.oraclecloud.com-cx.oracle
+  name: GEDU Global Education
+  ats: oracle
+  ats_slug: geduglobal-iabmbn.fa.ocs.oraclecloud.com/CX
+  sources:
+  - briansjobsearch
+  - discovered
+  - no-website
+  first_seen_at: '2026-12-29T10:04:58.179633Z'
 - id: geeksforgeeks.org
   name: GeeksforGeeks
   website: https://geeksforgeeks.org/
@@ -102046,6 +102065,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: verisk.com
+  name: Verisk
+  website: https://verisk.com/
+  ats: oracle
+  ats_slug: fa-ewmy-saasfaprod1.fa.ocs.oraclecloud.com/CX_1
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-29T10:04:58.179633Z'
 - id: verisoul.ai
   name: Verisoul
   website: https://verisoul.ai/
@@ -105868,6 +105897,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: wm.com
+  name: WM
+  website: https://wm.com/
+  ats: oracle
+  ats_slug: emcm.fa.us2.oraclecloud.com/CX_1
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-29T10:04:58.179633Z'
 - id: wmg.com
   name: Warner Music Group
   website: https://wmg.com/
