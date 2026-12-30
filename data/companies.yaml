@@ -1294,6 +1294,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: acclaro.com
+  name: Acclaro
+  website: https://acclaro.com/
+  ats: workable
+  ats_slug: acclaro
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - workable-feed
+  - discovered
+  first_seen_at: '2026-12-30T09:56:52.196002Z'
 - id: accredian.com
   name: Accredian
   website: https://accredian.com/
@@ -52297,6 +52308,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: jpmorganchase.com
+  name: JPMorgan Chase
+  website: https://jpmorganchase.com/
+  ats: oracle
+  ats_slug: jpmc.fa.oraclecloud.com/CX_1001
+  ats_linked: true
+  sources:
+  - briansjobsearch
+  - discovered
+  first_seen_at: '2026-12-30T09:56:52.196002Z'
 - id: jua.ai
   name: Jua
   website: https://jua.ai/
@@ -60927,6 +60948,15 @@
   - commoncrawl:CC-MAIN-2025-43
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: mellowsleep.com
+  name: Mellow Sleep
+  website: https://mellowsleep.com/
+  ats: workable
+  ats_slug: mellow-sleep
+  sources:
+  - workable-feed
+  - discovered
+  first_seen_at: '2026-12-30T09:56:52.196002Z'
 - id: melotech.ai
   name: Melotech
   website: https://melotech.ai/
@@ -84276,6 +84306,17 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: scalesource.com
+  name: Scalesource
+  website: https://scalesource.com/
+  ats: workable
+  ats_slug: scalesource-1
+  ats_linked: true
+  sources:
+  - commoncrawl:CC-MAIN-2026-51
+  - workable-feed
+  - discovered
+  first_seen_at: '2026-12-30T09:56:52.196002Z'
 - id: scaletowin.com
   name: Scale to Win, Inc
   website: https://scaletowin.com/
