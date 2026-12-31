@@ -73194,6 +73194,7 @@
   sources:
   - startups
   - discovered
+  - yc:Fall 2026
   first_seen_at: '2026-12-23T04:24:46.735543Z'
 - id: perk.com
   name: Perk
@@ -102632,6 +102633,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: vidiq.com
+  name: vidIQ
+  website: https://vidiq.com/
+  ats: recruitee
+  ats_slug: vidiq
+  sources:
+  - commoncrawl:CC-MAIN-2025-51
+  - discovered
+  first_seen_at: '2026-12-31T09:55:09.301604Z'
 - id: vidmob.com
   name: Vidmob
   website: https://vidmob.com/
