@@ -348,6 +348,10 @@ because the dev container cannot reach these hosts.
   board's first fetch show "date unknown".
 - Some linked job pages carry no JobPosting (mesh: one of two). They are skipped. A board
   where more than a tenth of the job pages fail to load counts as an error.
+- **Application form** (read live 2027-01-01, ninjacart): on the job's own page, plain HTML `form[name=applicant_form]`, no account.
+  `applicant[lead_attributes[first_name]]` and so on; labels are not tied to their boxes; resume `#uploadFile` (sent to
+  `/jobs/leads/parse_resume` when chosen); one "Social Network and Web Links" box; the company's own questions as
+  `applicant[custom_field_attributes[...]]`; a visible Google captcha.
 - Unknown slug: 200 with a small page "We couldn't find ... claim it now". No jobs:
   200 with "No jobs found" and no job links. No ETag.
 

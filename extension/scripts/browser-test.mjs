@@ -12,10 +12,11 @@ const PAGES = {
   'https://jobs.ashbyhq.com/example/1/application': form('ashby'),
   'https://job-boards.greenhouse.io/example/jobs/1': form('greenhouse'),
   'https://job-boards.greenhouse.io/embed/job_app?for=example': practice,
+  'https://ninjacart.freshteam.com/jobs/0bdmJtWXfWSR/key-account-manager': form('freshteam'),
   'https://jobs.lever.co/embedded': '<h1>A company page</h1><iframe width="900" height="800" src="https://job-boards.greenhouse.io/embed/job_app?for=example"></iframe>',
   'https://jobs.lever.co/nothing': '<h1>No form here</h1><form><input type="email"></form>',
 }
-const { context, id, panelFor, fill } = await open([], { offline: true })
+const { context, id, panelFor, fill } = await open(['https://ninjacart.freshteam.com/*'], { offline: true })
 const strays = []
 await context.route(/^https?:/, (r) => {
   const body = PAGES[r.request().url()]
@@ -55,6 +56,14 @@ try {
       assert.equal(get(res, 'Resume') ? get(res, 'Resume').group : get(res, 'Resume/CV').group, 'Filled')
       assert.ok(res.rows.filter((r) => r.group === 'Filled').length >= 3, url)
     }
+  }
+  { // Freshteam: one page with everything; its captcha and Submit stay untouched
+    const { page, panel } = await start('https://ninjacart.freshteam.com/jobs/0bdmJtWXfWSR/key-account-manager')
+    const res = await fill(panel)
+    assert.equal(await page.$eval('#uploadFile', (e) => e.files[0].name), 'Asha Example.pdf')
+    assert.equal(await page.inputValue('[id="applicant_lead_attributes[first_name]"]'), 'Asha')
+    assert.equal(get(res, 'Social Network and Web Links').group, 'Please check')
+    assert.equal(res.rows.filter((r) => r.group === 'Needs you').length, 1)
   }
   { // A form in a frame inside a company's page, with lists, a phone box and yes/no buttons that work
     const { page, panel } = await start('https://jobs.lever.co/embedded')

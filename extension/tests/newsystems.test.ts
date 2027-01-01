@@ -71,6 +71,34 @@ describe('Zoho Recruit', () => {
   })
 })
 
+describe('Freshteam', () => {
+  const job = { id: 'freshteam:ninjacart:1d8yS9-LquXv', applyUrl: 'https://ninjacart.freshteam.com/jobs/1d8yS9-LquXv/sales-hrbp' }
+  it('knows its pages', () => {
+    expect(formUrl(job)).toBe(job.applyUrl) // the form is on the job's own page
+    expect(isPageOf(job.applyUrl, job)).toBe(true)
+    expect(isPageOf('https://other.freshteam.com/jobs/1d8yS9-LquXv/sales-hrbp', job)).toBe(false)
+    expect(isPageOf('https://ninjacart.freshteam.com/jobs/0bdmJtWXfWSR/x', job)).toBe(false)
+    expect(keyFromUrl('https://ninjacart.freshteam.com/hire/jobs/1')).toBeNull() // where its staff work
+  })
+  it('fills the basics, one link, and leaves the company question', async () => {
+    page('freshteam')
+    const rows = await fill({ ...ASHA, github: 'https://github.com/asha-example' })
+    expect(rows.find((r) => r.kind === 'file')).toMatchObject({ status: 'filled', value: 'asha.pdf', required: true })
+    for (const [label, v] of [['First Name', 'Asha'], ['Last Name', 'Example'], ['Email', 'asha@example.com'], ['Mobile', '+91 90000 00000']]) {
+      expect(get(rows, label), label).toMatchObject({ status: 'filled', value: v })
+    }
+    expect(get(rows, 'First Name')?.required).toBe(true)
+    expect(get(rows, 'Middle Name')?.status).toBe('optional')
+    expect(get(rows, 'Social Network and Web Links')).toMatchObject({ status: 'check', value: 'https://github.com/asha-example' })
+    expect(rows.find((r) => r.label.startsWith('Referred by'))).toMatchObject({ status: 'needs', required: true })
+    expect(rows).toHaveLength(9)
+  })
+  it('stops at its captcha', () => {
+    page('freshteam')
+    expect(scan(findForm(document)!).some((q) => /captcha/i.test((q.controls[0] as HTMLInputElement).name))).toBe(false)
+  })
+})
+
 it.each(['keka', 'zoho'])('%s: the captcha is never read or filled, and stops auto apply', async (n) => {
   page(n)
   expect(scan(findForm(document)!).some((q) => /captcha/i.test(q.label + (q.controls[0] as HTMLInputElement).name))).toBe(false)

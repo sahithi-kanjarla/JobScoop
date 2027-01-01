@@ -25,7 +25,7 @@ needs a server; there are no analytics and no remote code.
 | 18 | The same application goes out twice | It is written down before the press. Any earlier try, clear or not, blocks the job for good |
 | 19 | A page pretends the form was sent, or not | "Sent" needs the form gone and new words that say so. Anything else is "unclear" and waits for you |
 | 20 | "I'll review and submit" submits anyway | That way and all code it uses has no part that can press Submit; a test checks what gets built. The choice starts at "review" for every group |
-| 21 | The helper gets a whole hiring system's addresses | Keka and Zoho give each company its own. Chrome asks for the one address of a job you ticked, when you press Start |
+| 21 | The helper gets a whole hiring system's addresses | Keka, Zoho and Freshteam give each company its own. Chrome asks for the one address of a job you ticked, when you press Start |
 | 22 | Another tab, or Drive, brings bad data | The same checks as an imported file; nothing is changed when they fail |
 | 23 | An AI draft is sent without being read | "Submit for me" never uses drafts, only answers you saved or approved, and stops at a required question without one. A draft never replaces what is in a box |
 | 24 | The site changes your details in the helper | A message can fill boxes that are still empty, and update the two course dates. It cannot change or read anything else |
@@ -52,7 +52,7 @@ needs a server; there are no analytics and no remote code.
 | `sidePanel` | Show the panel |
 | `storage` | Keep your details in this browser |
 | Greenhouse, Lever and Ashby addresses | Their forms only |
-| One Keka or Zoho Recruit company address (optional) | Fill that company's form in a group. Never asked for all at once. On Keka that address is also where its staff log in, so remove it later under the helper's **Site access** if you like |
+| One Keka, Zoho Recruit or Freshteam company address (optional) | Fill that company's form in a group. Never asked for all at once. On Keka and Freshteam that address is also where its staff log in, so remove it later under the helper's **Site access** if you like |
 | `externally_connectable` | Only the JobScoop page may send messages |
 
 ## Reviewed

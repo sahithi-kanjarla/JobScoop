@@ -21,7 +21,7 @@ const CONSENT =
 
 /** Rules on the question's words. `whole` must be the whole question; `part` is a weaker match. */
 interface Rule {
-  key: DetailKey | 'fullName'
+  key: DetailKey | 'fullName' | 'anyLink'
   whole?: RegExp
   part?: RegExp
   check?: string
@@ -36,6 +36,8 @@ const RULES: Rule[] = [
   { key: 'linkedin', whole: /(your |please (provide|share) your )?linke?d ?in( profile)?( url| link)?( profile)?/, part: /^(please )?(share|provide|add|enter|paste) .*\blinke?d ?in (profile|url|link)\b/ },
   { key: 'github', whole: /(your |please (provide|share) your )?git ?hub( git ?lab)?( profile)?( url| link)?/, part: /^(please )?(share|provide|add|enter|paste) .*\bgit ?hub (profile|url|link)\b/ },
   { key: 'portfolio', whole: /(your )?(personal )?(portfolio|website|site)( website| url| link| or website)*/ },
+  // Freshteam has one box for "links to see some of your work".
+  { key: 'anyLink', whole: /social network and web links|(your )?(web|work|social|online|profile) links?/, check: 'One of your links: change it if another shows your work better' },
   { key: 'city', whole: /(your |current |present )*(location|city)( city| and country| city country| city state| city state country)?/, part: /^(where|in which city|what city|which city) (are|do) you (currently |presently )?(based|located|living|live|reside|residing)|^(what is|which is|which|please share|please mention) (your|is your) (current |present )?(location|city)|^what city and state|^which city/ },
   { key: 'state', whole: /(your |current )*(state|province|state province|state region)( of residence)?/, part: /^(what|which|in which) state (do|are) you (currently )?(live|living|reside|residing|based|located)/ },
   { key: 'address', whole: /(what is )?(your |current |full |street |mailing |home |postal |residential )*address( line 1)?/ },
@@ -55,7 +57,8 @@ const RULES: Rule[] = [
   { key: 'yearsExperience', whole: /(what is )?(the |your )*total (years|number of years)( of)?( work| professional| relevant)? experience( in years)?|total( work)? experience( in years)?|experience in years|how many (total )?years of (total |work |professional )*experience do you have( in total)?/, check: 'Check the years' },
   { key: 'relocate', part: /\b(willing|open|able|ready)\b.*\brelocat/, check: 'Check the place this job is in' },
 ]
-export const NAMES: Record<DetailKey | 'fullName', string> = {
+export const NAMES: Record<Rule['key'], string> = {
+  anyLink: 'GitHub or portfolio link',
   firstName: 'first name', lastName: 'last name', fullName: 'name', preferredName: 'preferred name',
   email: 'email', phone: 'phone', city: 'city', country: 'country', linkedin: 'LinkedIn link',
   github: 'GitHub link', portfolio: 'portfolio link', college: 'college', degree: 'degree',
@@ -146,7 +149,7 @@ function livesIn(q: Question, details: Details): Answer | null {
 const CITY: Record<string, string> = { bangalore: 'bengaluru', gurgaon: 'gurugram', bombay: 'mumbai', madras: 'chennai', calcutta: 'kolkata', 'new delhi': 'delhi' }
 
 /** Other true names for the same thing, for forms with a fixed list. */
-function alsoCalled(key: DetailKey | 'fullName', value: string): string[] {
+function alsoCalled(key: Rule['key'], value: string): string[] {
   const v = questionKey(value)
   if (key === 'degree') {
     if (/^(b ?tech|b ?e|b ?sc|b ?a|b ?com|bca|bba|bachelor)/.test(v)) return ["Bachelor's Degree", "Bachelor's", 'Bachelor', 'Bachelors', 'Bachelor Degree', 'Bachelors Degree', 'Undergraduate Degree', ...(/^b ?tech/.test(v) ? ['Bachelor of Technology', 'B.Tech'] : /^b ?e\b/.test(v) ? ['Bachelor of Engineering', 'B.E'] : [])]
@@ -222,6 +225,7 @@ export function answerFor(q: Question, store: Pick<Store, 'details' | 'answers' 
     const value = rule.key === 'fullName' ? `${details.firstName} ${details.lastName}`.trim()
       // Settings ask for a preferred name "only if it differs", so none means the first name.
       : rule.key === 'preferredName' ? details.preferredName || details.firstName
+        : rule.key === 'anyLink' ? details.github || details.portfolio || details.linkedin
         : rule.key === 'city' && /\bstate\b/.test(key) ? (details.city && details.state ? `${details.city}, ${details.state}` : '')
           : details[rule.key]
     if (!value) return { do: 'leave', note: `Add your ${NAMES[rule.key]} in Settings` }

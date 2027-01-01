@@ -1,6 +1,6 @@
 // Which job is a page about? Used by the web app and the extension, so both always agree.
 
-export const SYSTEMS = ['greenhouse', 'lever', 'ashby', 'keka', 'zoho_recruit'] as const
+export const SYSTEMS = ['greenhouse', 'lever', 'ashby', 'keka', 'zoho_recruit', 'freshteam'] as const
 export type System = (typeof SYSTEMS)[number]
 
 const HOSTS: Record<System, RegExp> = {
@@ -9,12 +9,13 @@ const HOSTS: Record<System, RegExp> = {
   ashby: /^jobs\.ashbyhq\.com$/,
   keka: /^[a-z0-9-]+\.keka\.com$/,
   zoho_recruit: /^[a-z0-9-]+\.zohorecruit\.(com|in|eu)$/,
+  freshteam: /^[a-z0-9-]+\.freshteam\.com$/,
 }
 
-/** Their forms always ask to read letters off a picture, so a person has to finish them. */
-export const NEEDS_PERSON: readonly System[] = ['keka', 'zoho_recruit']
+/** Their forms have a captcha (letters in a picture, or Google's), so a person has to finish them. */
+export const NEEDS_PERSON: readonly System[] = ['keka', 'zoho_recruit', 'freshteam']
 /** These give every company an address of its own: the helper asks for that one address. */
-export const OWN_ADDRESS: readonly System[] = ['keka', 'zoho_recruit']
+export const OWN_ADDRESS: readonly System[] = ['keka', 'zoho_recruit', 'freshteam']
 
 /** A feed id like "lever:Sprinto:<uuid>", in the one spelling used to compare jobs. */
 export const jobKey = (id: string): string => id.toLowerCase()
@@ -61,6 +62,7 @@ export function keyFromUrl(url: string): string | null {
     return path[0] === 'careers' && /^(jobdetails|applyjob)$/i.test(path[1] ?? '') ? make('keka', u.hostname.split('.')[0], path[2]) : null
   }
   if (HOSTS.zoho_recruit.test(u.hostname)) return path[0] === 'jobs' ? make('zoho_recruit', u.hostname, path[2]) : null
+  if (HOSTS.freshteam.test(u.hostname)) return path[0] === 'jobs' ? make('freshteam', u.hostname.split('.')[0], path[1]) : null
   return null
 }
 

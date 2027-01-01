@@ -7,7 +7,7 @@ import type { AppRecord } from '../../../shared/messages'
 import { buildPack, fileName, handOver, letterReady, type Ready } from './apply'
 import type { Bank } from './byok'
 import { DRAFT_SYSTEM, draftAnswer } from './drafts'
-import { feedId, findHelper, pullRecords, sendAnswers } from './helper'
+import { feedId, findHelper, plainError, pullRecords, sendAnswers } from './helper'
 import { checkOpen, htmlToText, readPosting } from './postings'
 import { emptyTracker, exportTracker, importTracker } from './tracker'
 import { allSaved, dropSaved, getSaved, keepRecord, markSent, mergeSaved, type Saved } from './vault'
@@ -155,4 +155,9 @@ describe('AI drafts', () => {
     expect(got[0].m).toEqual({ v: 1, type: 'answers', id: 'lever:acme:1', answers: [{ question: 'Why us?', answer: 'Because' }] })
     expect(JSON.stringify(got)).not.toContain('apiKey')
   })
+})
+
+it('an older helper is told apart from a real refusal', () => {
+  expect(plainError('Message refused: this hiring system is not supported')).toMatch(/older version/)
+  expect(plainError('A job in the group has no resume yet.')).toBe('A job in the group has no resume yet.')
 })
