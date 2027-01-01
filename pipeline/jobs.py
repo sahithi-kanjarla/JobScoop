@@ -18,7 +18,7 @@ from pipeline import region as region_mod
 from pipeline import state as state_mod
 from pipeline.company_facts import load_startups
 from pipeline.company_type import is_agency, named_agency
-from pipeline.enrich import company_row, hints, job_facts
+from pipeline.enrich import asks_of, company_row, hints, job_facts
 from pipeline.fetchers import FETCHERS, BoardResult
 from pipeline.fetchers.base import INDIA_RECENT
 from pipeline.freshness import age_label, is_fresh, merge_duplicates, shown_time
@@ -281,6 +281,9 @@ def write_feed(
         row.pop("exp_stated", None)  # part of exp_min
         row.update(job_facts(j).as_row())
         row.update(hints(j))
+        row.update(asks_of(j).as_row())
+        if not j.description:
+            row["no_text"] = True
         row["shard"] = shard_of(j.id)
         shards.setdefault(row["shard"], {})[j.id] = detail
         rows.append(row)

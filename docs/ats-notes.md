@@ -93,7 +93,7 @@ Checked live 2026-12-21 (scimplify, bondada, dashtech, nhpl, perceptyne).
   `/careers/api/embedjobs/default/active/<portal id>` with the same shape).
 - Fields: `id`, `title`, `description` (HTML), `excerpt`, `departmentName`,
   `jobLocations[]` (`name`, `city`, `state`, `countryName`), `jobType` (number, meaning
-  not documented: classify from the title), `experience`, `salaryRange`
+  not documented: classify from the title), `experience` ("2-4 Years", "8+": used for the years asked), `salaryRange`
   (`minimum`, `maximum`, `currency`; zeros mean not shown), `salaryRangeFormat`,
   `publishedOn` (ISO, UTC, 1-7 fraction digits), `publishedSinceDays`, `skillNames`.
 - Job page: `/careers/jobdetails/<id>`.
@@ -374,6 +374,11 @@ Checked live 2026-12-22 (cheq.zohorecruit.in: 7 jobs, drinkprime.zohorecruit.in:
   day it went on the careers site. That can only make a new job look older (a missed
   "fresh" tag), never make an old one look new, so we use it as the posted date.
 - `<input ... id="meta">` has `org_info.company_name` and `org_info.website`.
+- **Half of the sites leave `Job_Description` and `Date_Opened` out of the list** (2027-01-01: 243 of 449 sites had neither). The
+  job's own page has them in a script: `var jobs = JSON.parse('[{\x22Posting_Title\x22:...}]')`, one job, same field names,
+  plus `Salary` and `Zip_Code`. It is as big as the list (1.7 MB), so it is asked once, only for a new job open to India in software, data,
+  AI, product or a Founder's Office. Checked live on cheq; the sites without text could not be opened from the cloud.
+- `Work_Experience` ("1-3 years", "Fresher") is the employer's own box and is used for the years asked.
 - Job page: `https://<host>/jobs/Careers/<id>/<Title-With-Dashes>?source=CareerSite`.
 - Unknown name: 200 with a small error page that has no `jobs` input.
 - **Application form** (read live 2026-12-24, cheq): same address, drawn after pressing a button each company names itself.

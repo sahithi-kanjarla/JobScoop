@@ -28,6 +28,7 @@ class Role:
 class Rules:
     skills: dict[str, re.Pattern[str]]
     skill_aliases: dict[str, str]
+    implies: dict[str, tuple[str, ...]]  # who lists the first surely knows the others
     same_skill: list[frozenset[str]]  # names that mean exactly the same skill
     domains: dict[str, tuple[str, tuple[str, ...], re.Pattern[str]]]  # key -> (label, triggers, re)
     roles: list[Role]
@@ -38,6 +39,7 @@ class Rules:
     experience_label: re.Pattern[str]  # "Experience: 3-6 years" on a line of its own
     freshers_ok: re.Pattern[str]
     seasoned: re.Pattern[str]  # "seeking an experienced developer", with no number of years
+    proven: re.Pattern[str]  # "proven experience", "a track record of shipping"
     mba: re.Pattern[str]
     broad_skills: frozenset[str]
     fx_to_inr: dict[str, float]
@@ -54,6 +56,7 @@ def load_rules(path: Path = RULES_FILE) -> Rules:
     return Rules(
         skills={name: _re(p) for name, p in raw["skills"].items()},
         same_skill=[frozenset(names) for names in raw["same_skill"]],
+        implies={k: tuple(v) for k, v in raw["implies"].items()},
         skill_aliases={k.lower(): v for k, v in raw["skill_aliases"].items()},
         domains={
             k: (d["label"], tuple(d["triggers"]), _re(d["pattern"]))
@@ -80,6 +83,7 @@ def load_rules(path: Path = RULES_FILE) -> Rules:
         experience_label=re.compile(raw["experience_label"], re.I | re.M),
         freshers_ok=_re(raw["freshers_ok"]),
         seasoned=_re(raw["seasoned_pattern"]),
+        proven=_re(raw["proven_pattern"]),
         mba=_re(raw["mba_pattern"]),
         broad_skills=frozenset(raw["broad_skills"]),
         fx_to_inr={k: float(v) for k, v in raw["fx_to_inr"].items() if not k.startswith("_")},

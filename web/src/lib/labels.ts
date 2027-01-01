@@ -82,9 +82,11 @@ export function salaryText(job: Job): string | null {
   return null
 }
 
+export const FIT_LABEL: Record<Match['fit'], string> = { strong: 'Strong fit', possible: 'Possible fit', stretch: 'A stretch' }
+
 /** The matcher's reasons in plain words, without what the row already shows (role, place, age). */
 export function whyWords(m: Match): { good: string[]; also: string | null } {
-  const good = m.reasons.filter((r) => !/ role$|^in |^posted |^remote/.test(r)).map((r) => r.replace(/^matches /, 'Your skills: '))
-  const gap = m.gaps[0]?.replace(/^gap: /, 'Also asks for: ') ?? null
+  const good = m.reasons.filter((r) => !/ role$|^in |^posted |^remote/.test(r)).map((r) => r.replace(/^matches /, 'Your skills: ').replace(/^has (\d+ of \d+) must-have skills: /, 'You have $1 must-have skills: '))
+  const gap = m.gaps[0]?.replace(/^gap: /, m.missing.length ? 'Missing: ' : 'Also asks for: ') ?? null
   return { good, also: gap && gap[0].toUpperCase() + gap.slice(1) }
 }

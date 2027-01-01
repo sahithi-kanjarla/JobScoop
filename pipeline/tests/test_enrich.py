@@ -179,7 +179,7 @@ def test_recent_india_jobs_without_facts_are_fetched_again_once():
 def test_the_systems_own_experience_box_comes_first():
     job = fetched().model_copy(update={"exp_stated": 1})
     read_facts(job)
-    assert job.exp_min == 4 and job_facts(job).exp_min == 1
+    assert job.exp_min == 1 and job_facts(job).exp_min == 1
     welcome = fetched(description="Freshers can apply. 3+ years is a plus.")
     welcome.exp_stated = 2
     assert job_facts(welcome).exp_min == 0

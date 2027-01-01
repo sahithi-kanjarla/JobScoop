@@ -10,6 +10,11 @@ have in mind. Tick items off here as they are done.
   feed shows also keep (nearly) the whole posting, up to 8,000 characters.
 - [ ] **About 1 in 4 of the best 50 matches is still wrong** (docs/matching.md): senior posts that
   give no years, service firms that never say so, and roles beside the list.
+- [x] **Zoho jobs had no text.** 2,581 of 3,266 had no description, so no skills or years (2027-01-01). Half of the sites
+  leave it out of the list; now it is read from the job's own page for the roles people here look for. Checked on one live site
+  only (CheQ); the numbers after the first real run will tell how many others work the same way.
+- [ ] **The fit estimate is measured on 100 jobs read by one person**, with a made-up profile. 1 in 10 "Strong fit" was poor.
+- [ ] **Must-haves need a heading** such as "Requirements". Without one every skill the post names counts.
 - [ ] **Company facts are thin.** Many companies never say their funding, size or investors in a
   place we may read, so those lines say "Not known".
 - [ ] **"Not for me" reasons stay in one browser** and do not reach the Telegram alerts.

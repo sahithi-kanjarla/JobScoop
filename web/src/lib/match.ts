@@ -5,12 +5,18 @@ import { shownTime } from './fresh'
 import { isFresher, lakh, parsePay, type Profile } from './profile'
 import { hasPhrase, norm, remember, RULES, type Rules } from './rules'
 
+/** An estimate from the posting and the profile. Never a chance of being shortlisted. */
+export type FitStep = 'strong' | 'possible' | 'stretch'
+
 export interface Match {
   ok: boolean
   score: number
   whyNot: string | null
   reasons: string[]
   gaps: string[]
+  fit: FitStep
+  /** Must-have skills the profile does not show. */
+  missing: string[]
   /** Filtered out by one small thing: worth a look. Says which. */
   near?: string
 }
@@ -24,6 +30,14 @@ const MID_LEVEL = 'level II, usually 2+ years'
 const SEASONED = 'the post asks for an experienced person'
 const MANAGER = /\b(manager|mgr|head|lead)\b/i
 const MANAGES = 'a manager or lead title, which often needs experience'
+const STUDENTS = 'for people still studying'
+const NO_TEXT = 'we could not read its description, so check it yourself'
+const OTHER_BATCH = 'for another graduation year'
+const CAUTIONS = [MID_LEVEL, SEASONED, MANAGES, STUDENTS]
+const STRETCH = 0.75 // what is left of the score of a job that is a stretch
+const STRONG = 8 // so that strong fits come before possible ones
+const ENOUGH = 0.5 // share of the must-haves for a strong fit
+const FEW = 0.34 // fewer than this share: a stretch
 const US_PLACE = /\b(usa|united states|us)\b|,\s*[a-z]{2}\s*,\s*usa/i
 const INDIA =
   /\b(india|bengaluru|bangalore|hyderabad|mumbai|pune|gurugram|gurgaon|delhi|noida|chennai|kolkata|ahmedabad|jaipur|kochi|coimbatore|indore|chandigarh)\b/i
@@ -233,27 +247,80 @@ const toolsIn = remember((title: string): string[] =>
     .map(([name]) => name),
 )
 
-function skillPart(job: Job, p: Profile): [number, string[], string[]] {
-  const mine = new Set(p.skills.map((s) => canonSkill(s)))
+interface Skills {
+  points: number
+  reasons: string[]
+  gaps: string[]
+  missing: string[]
+  share: number | null // of the must-haves; null when the post does not list them
+}
+
+/** The profile's skills, and what they surely include: React means JavaScript too. */
+export function knownSkills(skills: string[]): Set<string> {
+  const mine = skills.map((s) => canonSkill(s))
+  return new Set([...mine, ...mine.flatMap((s) => RULES.implies[s] ?? [])])
+}
+
+/** Must-haves count when the post lists them; else every skill it names. "Python|Java" is one
+ *  must-have that either of them meets. */
+function skillPart(job: Job, mine: Set<string>): Skills {
+  const must = (job.must ?? []).map((g) => g.split('|'))
+  const asked = must.length ? must : (job.skills ?? []).map((s) => [s])
   // A skill the rules don't know counts when the title itself names it.
-  const inTitle = [...mine].filter((s) => !RULES.skills[s] && hasPhrase(job.title, s))
-  const theirs = [...new Set([...(job.skills ?? []), ...inTitle])]
-  if (!theirs.length) return [10, [], []]
-  const hit = theirs.filter((s) => mine.has(s))
-  const missing = theirs.filter((s) => !mine.has(s))
-  return [
-    Math.round(25 * Math.min(1, hit.length / 3)),
-    hit.length ? [`matches ${hit.slice(0, 3).join(', ')}`] : [],
-    missing.length ? [`gap: ${missing.slice(0, 3).join(', ')}`] : [],
-  ]
+  for (const s of [...mine].sort()) if (!RULES.skills[s] && hasPhrase(job.title, s) && !asked.some((g) => g.length === 1 && g[0] === s)) asked.push([s])
+  if (!asked.length) return { points: job.no_text ? 2 : 10, reasons: [], gaps: job.no_text ? [NO_TEXT] : [], missing: [], share: null }
+  const met = asked.flatMap((g) => g.find((s) => mine.has(s)) ?? [])
+  const missing = asked.filter((g) => !g.some((s) => mine.has(s))).map((g) => g.slice(0, 3).join(' or '))
+  const share = met.length / asked.length
+  const enough = Math.min(1, met.length / 3)
+  const gaps = missing.length ? [`gap: ${missing.slice(0, 3).join(', ')}`] : []
+  if (!must.length) return { points: Math.round(22 * enough), reasons: met.length ? [`matches ${met.slice(0, 3).join(', ')}`] : [], gaps, missing: [], share: null }
+  return {
+    points: Math.round(25 * (0.5 * share + 0.5 * enough)),
+    reasons: met.length ? [`has ${met.length} of ${asked.length} must-have skills: ${[...new Set(met)].join(', ')}`] : [],
+    gaps,
+    missing,
+    share,
+  }
+}
+
+const hasGraduated = (p: Profile, now: Date): boolean => !!p.grad_year && (now.getUTCFullYear() > p.grad_year || (now.getUTCFullYear() === p.grad_year && now.getUTCMonth() >= 6))
+
+/** Jobs for one graduation year, or only for people still studying. */
+function classPart(job: Job, p: Profile, now: Date, reasons: string[], gaps: string[]): number {
+  if (job.batch?.length && p.grad_year) {
+    if (job.batch.includes(p.grad_year)) {
+      reasons.push(`for the ${p.grad_year} batch`)
+      return 3
+    }
+    gaps.push(`${OTHER_BATCH} (${job.batch.join(', ')})`)
+    return -20
+  }
+  if (job.students && hasGraduated(p, now)) {
+    gaps.push(STUDENTS)
+    return -8
+  }
+  return 0
+}
+
+/** Three plain steps instead of a false percentage. */
+function fitOf(job: Job, p: Profile, skills: Skills, gaps: string[]): FitStep {
+  const fresher = isFresher(p)
+  const listed = (job.must?.length ?? 0) >= 2
+  const friendly = fresher && fresherFriendly(job)
+  const warned = gaps.some((g) => CAUTIONS.includes(g) || g.startsWith(OTHER_BATCH) || g.startsWith('built around '))
+  const few = skills.share !== null && listed && skills.share < FEW
+  if (warned || (few && !friendly) || (fresher && job.exp_min !== undefined && job.exp_min >= 2)) return 'stretch'
+  const shown = skills.share === null ? skills.points >= 15 : listed && skills.share >= ENOUGH
+  return (!fresher || friendly) && shown ? 'strong' : 'possible'
 }
 
 /** A title built around tools you don't list ("PHP Developer") is a poor fit however common
  *  the role: -15, unless it names one of yours too. */
-function stackPart(job: Job, p: Profile, gaps: string[]): number {
+function stackPart(job: Job, p: Profile, mine: Set<string>, gaps: string[]): number {
   if (!p.skills.length) return 0
   const named = toolsIn(job.title)
-  if (!named.length || p.skills.some((s) => named.includes(canonSkill(s)))) return 0
+  if (!named.length || named.some((s) => mine.has(s))) return 0
   gaps.push(`built around ${named.slice(0, 2).join(', ')}`)
   return -15
 }
@@ -263,11 +330,11 @@ function levelPart(job: Job, p: Profile, reasons: string[], gaps: string[]): num
   if (fresherFriendly(job)) {
     const said = job.level !== 'entry' || job.exp_min === 0 || job.type === 'new_grad'
     reasons.push(said ? 'fresher friendly' : 'junior title')
-    return said ? 10 : 8
+    return said ? 12 : 8
   }
-  if (job.exp_min === undefined) return [MID_LEVEL, SEASONED, MANAGES].some((g) => gaps.includes(g)) ? -8 : 5
+  if (job.exp_min === undefined) return [MID_LEVEL, SEASONED, MANAGES].some((g) => gaps.includes(g)) ? -8 : 4
   gaps.push(`asks ${job.exp_min}+ years`)
-  return job.exp_min === 1 ? 7 : 2
+  return job.exp_min === 1 ? 6 : 0
 }
 
 function placePart(job: Job, company: CompanyInfo | undefined, p: Profile, reasons: string[]): number {
@@ -370,19 +437,21 @@ export function matchJob(job: Job, company: CompanyInfo | undefined, p: Profile,
   // out halves the time a phone needs for the whole list.
   if (whyNot === OTHER_ROLE) {
     const near = nearMiss(job, company, p, whyNot)
-    if (!near) return { ok: false, score: 0, whyNot, reasons: [], gaps: [] }
+    if (!near) return { ok: false, score: 0, whyNot, reasons: [], gaps: [], fit: 'stretch', missing: [] }
   }
   const reasons: string[] = []
   const [tier, phrase] = roleFit(job.title, p)
   let score = tier === 'primary' ? 35 : tier === 'also_fine' ? 22 : tier === 'fresher_only' ? 18 : 0
   if (phrase) reasons.push(`${phrase} role`)
   else gaps.push('role outside your list')
-  const [s, r, g] = skillPart(job, p)
-  score += s
-  reasons.push(...r)
-  gaps.push(...g)
-  score += stackPart(job, p, gaps)
+  const mine = knownSkills(p.skills)
+  const skills = skillPart(job, mine)
+  score += skills.points
+  reasons.push(...skills.reasons)
+  gaps.push(...skills.gaps)
+  score += stackPart(job, p, mine, gaps)
   score += levelPart(job, p, reasons, gaps)
+  score += classPart(job, p, now, reasons, gaps)
   score += placePart(job, company, p, reasons)
   score += domainPart(job, company, p, reasons)
   score += freshPart(job, now, reasons)
@@ -394,8 +463,11 @@ export function matchJob(job: Job, company: CompanyInfo | undefined, p: Profile,
     reasons.push(`pays ${lakh(great)}+`)
   }
   if (learned >= 3) reasons.push('like jobs you saved')
+  const fit = fitOf(job, p, skills, gaps)
+  if (fit === 'stretch') score = Math.round(score * STRETCH)
+  else if (fit === 'strong') score += STRONG
   score += learned
-  return { ok: whyNot === null, score: Math.max(0, Math.min(100, Math.round(score))), whyNot, reasons, gaps }
+  return { ok: whyNot === null, score: Math.max(0, Math.min(100, Math.round(score))), whyNot, reasons, gaps, fit, missing: skills.missing }
 }
 
 // ---------- worth a look ----------

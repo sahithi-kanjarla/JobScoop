@@ -37,6 +37,10 @@ export interface Job {
   exp_min?: number // fewest years of experience it asks for; 0 = welcomes freshers
   seasoned?: boolean // asks for an experienced person without a number of years
   mba?: boolean // asks for an MBA
+  no_text?: boolean // the hiring system gave no description
+  must?: string[] // its must-have skills; "Python|Java": either will do (pipeline/asks.py)
+  students?: boolean // only for people still studying
+  batch?: number[] // the graduation years it is for
 }
 
 export interface JobDetails {
