@@ -98,10 +98,16 @@ def unread(st: state_mod.State, now: datetime) -> list[str]:
     return [
         j.id
         for j in st.open_jobs()
-        if j.skills is None
+        if (j.skills is None or _zoho_textless(j))
         and (shown_time(j) or j.first_seen_at) >= since
         and region_mod.open_to_india(j)
     ]
+
+
+def _zoho_textless(j: Job) -> bool:
+    """Settled as having no text before we looked at the job's own page (until January 2027).
+    `settle` has marked `domains` too since then, so each is asked for once."""
+    return j.source == "zoho_recruit" and not j.description and not j.skills and j.domains is None
 
 
 def settle(st: state_mod.State, asked: list[str], now: datetime) -> None:
@@ -109,8 +115,10 @@ def settle(st: state_mod.State, asked: list[str], now: datetime) -> None:
     for job_id in asked:
         job = st.jobs.get(job_id)
         board = st.boards.get(job_id.rsplit(":", 1)[0])
-        if job and job.skills is None and board and board.last_ok_at == now:
-            job.skills = []
+        if not job or not board or board.last_ok_at != now:
+            continue
+        if job.skills is None or _zoho_textless(job):
+            job.skills, job.domains = [], []
 
 
 def unmarked(st: state_mod.State, now: datetime) -> set[str]:
@@ -270,6 +278,7 @@ def write_feed(
     for j in jobs:
         row = j.model_dump(mode="json", exclude_none=True)
         detail = {k: row.pop(k) for k in DETAIL_FIELDS if k in row}
+        row.pop("exp_stated", None)  # part of exp_min
         row.update(job_facts(j).as_row())
         row.update(hints(j))
         row["shard"] = shard_of(j.id)

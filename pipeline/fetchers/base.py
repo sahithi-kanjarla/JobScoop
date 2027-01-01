@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Literal
@@ -56,8 +57,10 @@ def build_job(
     department: str | None = None,
     description: str | None = None,
     salary: Salary | None = None,
+    experience: str | None = None,
 ) -> Job:
-    """Normalize one posting. `description` is plain text (may be None if not fetched)."""
+    """Normalize one posting. `description` is plain text (may be None if not fetched).
+    `experience`: what the employer wrote in the system's own experience box."""
     title = " ".join(title.split())
     locations = [loc.strip() for loc in locations if loc and loc.strip()]
     locations = list(dict.fromkeys(locations))
@@ -79,6 +82,7 @@ def build_job(
         last_seen_at=now,
         salary=salary,
         source=ats,
+        exp_stated=stated_years(experience),
     )
     if description:
         age = now - posted_at if posted_at else timedelta(0)
@@ -87,6 +91,20 @@ def build_job(
         job.description = snippet(description, FULL_CHARS if full else DESCRIPTION_CHARS)
         job.full_text = description if recent else None  # state.merge reads the facts off it
     return job
+
+
+def stated_years(text: str | None) -> int | None:
+    """The fewest years in an experience box: "2 - 4 Years" is 2, "8+" is 8, "Fresher" and
+    "6 months" are 0. None when it is empty or says something else."""
+    text = (text or "").strip()
+    if re.search(r"fresher|no experience", text, re.I):
+        return 0
+    m = re.match(r"\D{0,15}(\d{1,2})(?!\d)", text)
+    if not m or int(m[1]) > 20:
+        return None
+    if re.search(r"months?\b", text, re.I) and not re.search(r"ye?a?rs?\b", text, re.I):
+        return int(m[1]) // 12
+    return int(m[1])
 
 
 def day_time(day: date | str | None, now: datetime) -> datetime | None:

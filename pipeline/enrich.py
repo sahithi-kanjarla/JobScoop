@@ -101,6 +101,15 @@ def is_whole(description: str | None) -> bool:
 
 
 def job_facts(job: Job) -> JobFacts:
+    """The facts of the posting, with the years from the system's own experience box first: the
+    employer filled it in for this. Only "freshers welcome" in the text beats it."""
+    facts = _text_facts(job)
+    if job.exp_stated is not None and facts.exp_min != 0:
+        facts.exp_min = job.exp_stated
+    return facts
+
+
+def _text_facts(job: Job) -> JobFacts:
     """Read once and kept; the years are read again while the whole posting is at hand, so a
     better rule helps jobs we already have."""
     if job.skills is not None:
