@@ -27,6 +27,11 @@ def judge(data: dict) -> list[Match]:
     return [match(r["job"], r["company"], profile, now) for r in data["rows"]]
 
 
+def expected(m: Match) -> list:
+    """What both matchers must agree on. A job that is left out has no score in the browser."""
+    return [m.score, m.fit] if m.ok else [None, None]
+
+
 def ndcg(labels: list[int], top: int = 20) -> float:
     def gain(xs: list[int]) -> float:
         return sum((2**x - 1) / math.log2(i + 2) for i, x in enumerate(xs[:top]))
@@ -51,7 +56,7 @@ def main() -> None:
         print(f"{fit:>8}: {mine.count(2)} good, {mine.count(1)} a stretch, {mine.count(0)} poor")
     if "--write" in sys.argv:
         for row, m in zip(data["rows"], found, strict=True):
-            row["score"], row["fit"] = m.score, m.fit
+            row["score"], row["fit"] = expected(m)
         text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
         LABELS.write_text(text.replace('{"label"', '\n{"label"') + "\n", encoding="utf-8")
 

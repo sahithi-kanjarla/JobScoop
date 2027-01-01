@@ -36,6 +36,14 @@ def test_title_keys_exclusive_roles():
     assert title_keys("Manager, Platform Software Engineering", rules) == ["people_manager"]
 
 
+def test_an_agent_or_a_programmer_is_not_always_a_tech_job():
+    rules = load_rules()
+    for title in ("Agent-Purchasing", "Travel Agent", "Music Programmer"):
+        assert title_keys(title, rules) == [], title
+    for title in ("AI Agent Engineer", "VoIP & Voice Agents Expert", "Agent Systems Developer"):
+        assert "ai" in title_keys(title, rules), title
+
+
 def test_founders_office_however_it_is_written():
     rules = load_rules()
     for role in ("Founder's Office", "Founder\u2019s Office", "Founders Office", "CEO's Office"):
@@ -96,13 +104,13 @@ def test_other_people(row):
 
 def test_labelled_jobs_rank_well_and_match_the_browser():
     """100 real postings read by hand. The older rules reached 0.55."""
-    from pipeline.tools.match_quality import judge, load, ndcg, ranked_labels
+    from pipeline.tools.match_quality import expected, judge, load, ndcg, ranked_labels
 
     data = load()
     found = judge(data)
     # The browser runs the same rows (web/src/lib/match.test.ts). After changing a rule on
     # purpose: python -m pipeline.tools.match_quality --write
-    assert [(m.score, m.fit) for m in found] == [(r["score"], r["fit"]) for r in data["rows"]]
+    assert [expected(m) for m in found] == [[r["score"], r["fit"]] for r in data["rows"]]
     labels = ranked_labels(data, found)
     assert ndcg(labels) >= 0.75 and labels[:20].count(0) <= 1
 

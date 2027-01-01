@@ -32,7 +32,7 @@ describe('jobs labelled by hand (pipeline/tests/fixtures/match_labels.json)', ()
   const now = new Date(labels.now)
   const me = normalizeProfile(labels.profile).profile
   it('gives the same score and fit as the pipeline', () => {
-    const ours = labels.rows.map((r) => matchJob(asJob(r.job), r.company as unknown as CompanyInfo, me, now)).map((m) => [m.score, m.fit])
+    const ours = labels.rows.map((r) => matchJob(asJob(r.job), r.company as unknown as CompanyInfo, me, now)).map((m) => (m.ok ? [m.score, m.fit] : [null, null]))
     expect(ours).toEqual(labels.rows.map((r) => [r.score, r.fit]))
   })
 })
