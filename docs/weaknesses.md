@@ -306,13 +306,13 @@ have in mind. Tick items off here as they are done.
 
 ## Looking for more companies (2027-01-01)
 
-- [x] **5,497 Greenhouse, Lever and Ashby boards without an India job in December were asked again**, and 348 new ones from
+- [x] **5,497 Greenhouse, Lever and Ashby boards without an India job in December were asked again**, and 211 new ones from
   outscal/OpenJobs for the first time. Only 13 companies with 59 recent jobs open to India came out of it. These three systems are close to used up
   for India; the daily run finds new ones as they appear.
 - [x] **A board whose website we could not prove was dropped even with jobs in India.** It is now listed by itself, without
   that website, as "not verified yet".
-- [ ] **156 new boards on Workable, Teamtailor, Recruitee, Zoho, Freshteam and Keka** wait for the daily run on GitHub: the cloud
-  session cannot open those sites.
+- [ ] **About 290 new boards wait for the daily run on GitHub** (137 on Lever, 156 on Workable, Teamtailor, Recruitee, Zoho, Freshteam
+  and Keka): the cloud session cannot open all their addresses. Most of that list is old, so expect few.
 - [ ] **Same name, other company.** Asking hiring systems for a board named like an Indian startup finds strangers ("even" is a US
   music company, not the insurer), so only a board whose posts name the startup's own website would count.
 
