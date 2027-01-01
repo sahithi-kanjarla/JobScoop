@@ -23,6 +23,14 @@ Reference repos studied for ideas only are listed in `docs/research.md`.
   Its profile data comes partly from MIT-licensed projects, named in that repo's
   `THIRD_PARTY_NOTICES.md`.
 
+- **What:** company names, websites and job board ids in `data/companies.yaml` that carry the source
+  `openjobs` (read at run time by `python -m pipeline discover`, then checked by us)
+- **From:** outscal/OpenJobs, `data/companies_v2.json`, https://github.com/outscal/OpenJobs
+- **License:** MIT, Copyright (c) 2026 Santiago Fernández de Valderrama (original career-ops work),
+  Copyright (c) 2026 Outscal
+- **Changes:** we keep only links to hiring systems we read, take a name or website only when the
+  board is called alike, and list a company only after reading its board live.
+
 Common Crawl's URL index and Hacker News (via the HN Search API by Algolia) are read
 only to find job board links; nothing from them is copied into the repo.
 

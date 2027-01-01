@@ -205,6 +205,7 @@ def cmd_discover(args: argparse.Namespace) -> int:
     sources = {
         "registry": d.registry_leads,
         "catalog": d.catalog_leads,
+        "openjobs": d.openjobs_leads,
         "commoncrawl": lambda c: d.commoncrawl_leads(c, seen=d.crawls_read(leads)),
         "workable": lambda c: d.workable_leads(c, leads, now),
         "curated": lambda _: d.curated_leads(DATA_DIR / "seed_curated.yaml"),
@@ -733,6 +734,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=[
             "registry",
             "catalog",
+            "openjobs",
             "commoncrawl",
             "workable",
             "curated",

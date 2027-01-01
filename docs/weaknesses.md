@@ -304,6 +304,18 @@ have in mind. Tick items off here as they are done.
   neither says so in its name nor writes "our client" still gets through (GeekSoft Consulting
   might be one).
 
+## Looking for more companies (2027-01-01)
+
+- [x] **5,497 Greenhouse, Lever and Ashby boards without an India job in December were asked again**, and 348 new ones from
+  outscal/OpenJobs for the first time. Only 13 companies with 59 recent jobs open to India came out of it. These three systems are close to used up
+  for India; the daily run finds new ones as they appear.
+- [x] **A board whose website we could not prove was dropped even with jobs in India.** It is now listed by itself, without
+  that website, as "not verified yet".
+- [ ] **156 new boards on Workable, Teamtailor, Recruitee, Zoho, Freshteam and Keka** wait for the daily run on GitHub: the cloud
+  session cannot open those sites.
+- [ ] **Same name, other company.** Asking hiring systems for a board named like an Indian startup finds strangers ("even" is a US
+  music company, not the insurer), so only a board whose posts name the startup's own website would count.
+
 ## Quicker applying (2026-12-26)
 
 - [ ] **Answers on the form were tried on practice forms with a pretend AI only.** How human they sound depends on the

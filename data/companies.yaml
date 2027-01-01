@@ -4292,6 +4292,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: allica-bank.ashby
+  name: Allica Bank
+  ats: ashby
+  ats_slug: allica-bank
+  sources:
+  - career-ops
+  - discovered
+  - no-website
+  first_seen_at: '2027-01-01T19:23:55.185235Z'
 - id: alliedmechanicalutah.com
   name: Allied Mechanical
   website: https://alliedmechanicalutah.com/
@@ -12931,6 +12940,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: better-mortgage.ashby
+  name: Better Mortgage
+  ats: ashby
+  ats_slug: better-mortgage
+  sources:
+  - career-ops
+  - discovered
+  - no-website
+  first_seen_at: '2027-01-01T19:23:55.185235Z'
 - id: bettercollective.com
   name: Better Collective A/S
   website: https://bettercollective.com/
@@ -13789,6 +13807,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: bjakcareer.ashby
+  name: Bjak
+  ats: ashby
+  ats_slug: bjakcareer
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2027-01-01T19:23:55.185235Z'
 - id: bkbn.com
   name: Backbone (BKBN)
   website: https://bkbn.com/
@@ -14912,6 +14940,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-23T09:09:14.018419Z'
+- id: bolster.ai
+  name: Bolster
+  website: https://bolster.ai/
+  ats: lever
+  ats_slug: bolster
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2027-01-01T19:23:55.178044Z'
 - id: bolsterbiz.com
   name: Bolsterbiz
   website: https://bolsterbiz.com/
@@ -47459,6 +47496,15 @@
   - discovered
   - no-website
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: hspgroup.greenhouse
+  name: HSP Group
+  ats: greenhouse
+  ats_slug: hspgroup
+  sources:
+  - career-ops
+  - discovered
+  - no-website
+  first_seen_at: '2027-01-01T19:23:55.176736Z'
 - id: hsquare.keka
   name: Hsquare
   ats: keka
@@ -51811,6 +51857,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: jellyfish.com
+  name: Jellyfish
+  website: https://jellyfish.com/
+  ats: ashby
+  ats_slug: jellyfishcareers
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2027-01-01T19:23:55.185235Z'
 - id: jellyvision.com
   name: Jellyvision
   website: https://jellyvision.com/
@@ -52125,6 +52180,16 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: joinhandshake.com
+  name: Handshake
+  website: https://joinhandshake.com/
+  ats: ashby
+  ats_slug: handshake
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  first_seen_at: '2027-01-01T19:23:55.185235Z'
 - id: joinladder.com
   name: Ladder
   website: https://joinladder.com/
@@ -53091,6 +53156,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: kaseya.com
+  name: Kaseya
+  website: https://kaseya.com/
+  ats: greenhouse
+  ats_slug: kaseya
+  sources:
+  - openjobs
+  - discovered
+  first_seen_at: '2027-01-01T19:47:46.509958Z'
 - id: kastle.ai
   name: Kastle
   website: https://kastle.ai/
@@ -56332,6 +56406,15 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T05:19:26.441410Z'
+- id: level-ai.ashby
+  name: Level AI
+  ats: ashby
+  ats_slug: Level-AI
+  sources:
+  - career-ops
+  - discovered
+  - no-website
+  first_seen_at: '2027-01-01T19:23:55.185235Z'
 - id: level.me
   name: Level
   website: https://level.me/
@@ -66486,6 +66569,15 @@
   - commoncrawl:CC-MAIN-2025-51
   - discovered
   first_seen_at: '2026-12-23T12:12:21.079845Z'
+- id: nirvana.ashby
+  name: Nirvana Insurance
+  ats: ashby
+  ats_slug: nirvana
+  sources:
+  - career-ops
+  - discovered
+  - no-website
+  first_seen_at: '2027-01-01T19:23:55.185235Z'
 - id: nitra.com
   name: Nitra
   website: https://nitra.com/
@@ -92765,6 +92857,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-21T15:28:31.019412Z'
+- id: sycamore.ashby
+  name: Sycamore
+  ats: ashby
+  ats_slug: sycamore
+  sources:
+  - career-ops
+  - discovered
+  - no-website
+  first_seen_at: '2027-01-01T19:23:55.185235Z'
 - id: sycurio.com
   name: Sycurio
   website: https://sycurio.com/
@@ -95586,6 +95687,16 @@
   - commoncrawl:CC-MAIN-2026-51
   - discovered
   first_seen_at: '2026-12-22T18:51:38.936090Z'
+- id: the-studio.ashby
+  name: The Utopia Venture Platform
+  ats: ashby
+  ats_slug: the-studio
+  sources:
+  - career-ops
+  - commoncrawl:CC-MAIN-2026-51
+  - discovered
+  - no-website
+  first_seen_at: '2027-01-01T19:23:55.185235Z'
 - id: the4thwheel.zohorecruit.in.zoho_recruit
   name: 4thwheel
   ats: zoho_recruit
@@ -104904,6 +105015,15 @@
   - career-ops
   - discovered
   first_seen_at: '2026-12-28T10:26:33.231341Z'
+- id: westernunion.com
+  name: Western Union
+  website: https://westernunion.com/
+  ats: greenhouse
+  ats_slug: westernunion
+  sources:
+  - career-ops
+  - discovered
+  first_seen_at: '2027-01-01T19:23:55.176736Z'
 - id: westernveterinarypartners.com
   name: Western Veterinary Partners
   website: https://westernveterinarypartners.com/

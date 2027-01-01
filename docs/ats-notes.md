@@ -237,7 +237,7 @@ Workable job: 172,545 jobs, 145 MB packed. It answers 403 "compressed download r
 | JOIN (join.com) | the jobs sitemap is a Cloudflare block page, and its customers are small European firms |
 | iCIMS | the India portals seen in Common Crawl (Aon, Principal, Hexagon, Paychex) could not be reached from the machine used, so nothing is known yet |
 | BambooHR | `/careers/list` answers and robots.txt allows it, but the one board tried had no jobs, so its fields are unchecked, and few of its 3,167 companies in Common Crawl look Indian |
-| PyjamaHR | robots.txt allows `jobs.pyjamahr.com`, but it has no company list and Common Crawl refused more requests that day |
+| PyjamaHR | robots.txt allows `jobs.pyjamahr.com`, but it has no company list and Common Crawl refused more requests that day. Tried again 2027-01-01: the links we know carry a company code (`company_uuid`), and names alone gave 404 |
 | Zwayam, SpringRecruit | no company pages in the newest Common Crawl |
 | Darwinbox | bot check, see above |
 

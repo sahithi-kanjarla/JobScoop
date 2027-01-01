@@ -653,6 +653,51 @@ def test_curated_employers_are_website_leads():
 # ---- Brian's Job Search catalog ----
 
 
+def test_openjobs_gives_boards_and_trusts_only_like_names():
+    rows = [
+        {"name": "Kitepay", "website": "https://www.kitepay.in", "countries": ["India"]}
+        | {"ats_links": ["https://jobs.lever.co/kitepay/abc", "https://jobs.lever.co/kitepay"]},
+        {"name": "Somebody Else", "website": "https://else.example", "countries": None}
+        | {"list_urls": ["https://boards.greenhouse.io/quietco"]},
+        {"name": "Unread", "ats_links": ["https://careers.unread.com", "https://x.bamboohr.com"]},
+    ]
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        ok = req.url.path.endswith("companies_v2.json")
+        return httpx.Response(200, json=rows) if ok else httpx.Response(404)
+
+    client = PoliteClient("x", transport=httpx.MockTransport(handler), sleep=lambda _: None)
+    kite, quiet = d.openjobs_leads(client)
+    assert (kite.key, kite.name, kite.website) == (
+        "lever:kitepay",
+        "Kitepay",
+        "https://kitepay.in",
+    )
+    assert kite.sources == ["openjobs", "india:openjobs"]
+    assert (quiet.key, quiet.name, quiet.website) == ("greenhouse:quietco", None, None)
+
+
+def test_a_board_whose_website_is_not_proven_is_listed_without_it(tmp_path):
+    """The board is still some company's own: with a job for India it is kept, by itself."""
+    jobs = [
+        {"id": "1", "text": "Backend Engineer", "categories": {"location": place}}
+        | {"createdAt": 1_766_000_000_000, "hostedUrl": "https://jobs.lever.co/silentco/1"}
+        | {"applyUrl": "https://jobs.lever.co/silentco/1/apply", "descriptionPlain": "Join us."}
+        for place in ("Pune, India",)
+    ]
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.host == "api.lever.co" and "silentco" in req.url.path:
+            return httpx.Response(200, json=jobs)
+        return httpx.Response(404)
+
+    client = PoliteClient("x", transport=httpx.MockTransport(handler), sleep=lambda _: None)
+    lead = d.Lead("lever", "silentco", name="Silent", website="https://other.example")
+    found = d.check_lead(client, lead, NOW)
+    assert lead.status == "added" and found.company.id == "silentco.lever"
+    assert found.company.website is None and not found.company.ats_linked
+
+
 def test_catalog_gives_oracle_zoho_and_indian_boards():
     import gzip
 
