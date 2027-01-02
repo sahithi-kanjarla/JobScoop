@@ -7,7 +7,7 @@ import { placeText, salaryText, TYPE_LABEL, whyWords, workMode } from '../lib/la
 import { useDialog } from '../lib/useDialog'
 import type { CompanyInfo, Job } from '../types'
 import { LEVEL_LABEL } from '../lib/competition'
-import { canonSkill } from '../lib/match'
+import { knownSkills } from '../lib/match'
 import type { Reason } from '../lib/notForMe'
 import type { Scored } from '../lib/rank'
 import { AgeLabel } from './JobRow'
@@ -33,9 +33,12 @@ interface Props {
 /** Why this job fits or not, which of its skills the reader has, and how crowded it may be. */
 function Fit({ job, scored, mine }: { job: Job; scored: Scored; mine?: string[] }) {
   const m = scored.match
-  const have = new Set((mine ?? []).map((s) => canonSkill(s)))
-  const named = [...new Set(job.skills ?? [])]
-  const good = m ? whyWords(m).good.filter((r) => !r.startsWith('Your skills')) : []
+  const have = knownSkills(mine ?? [])
+  // Its must-haves when the post lists them, else every skill it names. "Python|Java": either will do.
+  const must = !!job.must?.length
+  const named = [...new Set((must ? job.must : job.skills) ?? [])].map((g) => g.split('|'))
+  const has = (g: string[]) => g.some((s) => have.has(s))
+  const good = m ? whyWords(m).good.filter((r) => !/^Your skills|must-have skills:/.test(r)) : []
   const gaps = m?.gaps.filter((g) => !g.startsWith('gap: ')) ?? []
   const comp = scored.comp
   return (
@@ -60,6 +63,7 @@ function Fit({ job, scored, mine }: { job: Job; scored: Scored; mine?: string[] 
               ))}
             </ul>
           )}
+          {m.ok && <p className="mt-2 text-[13px] text-muted">This is an estimate from the posting and your profile, not your chance of being shortlisted.</p>}
         </div>
       ) : (
         <p className="text-sm text-muted">
@@ -69,14 +73,14 @@ function Fit({ job, scored, mine }: { job: Job; scored: Scored; mine?: string[] 
       {named.length > 0 && (
         <div>
           <h3 className="text-sm font-semibold text-ink">
-            Skills it asks for {!!mine?.length && <span className="font-normal text-muted">(you have {named.filter((s) => have.has(s)).length} of {named.length})</span>}
+            {must ? 'Must-have skills' : 'Skills it names'} {!!mine?.length && <span className="font-normal text-muted">(you have {named.filter(has).length} of {named.length})</span>}
           </h3>
           <ul className="mt-2 flex flex-wrap gap-1.5">
-            {named.map((s) => (
-              <li key={s}>
-                <Badge tone={have.has(s) ? 'plain' : 'outline'}>
-                  {have.has(s) && <Check className="size-3.5" aria-label="You have" />}
-                  {s}
+            {named.map((g) => (
+              <li key={g.join()}>
+                <Badge tone={has(g) ? 'plain' : 'outline'}>
+                  {has(g) && <Check className="size-3.5" aria-label="You have" />}
+                  {g.slice(0, 3).join(' or ')}
                 </Badge>
               </li>
             ))}

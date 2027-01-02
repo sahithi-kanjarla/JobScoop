@@ -1,7 +1,7 @@
 import { ArrowUpRight, BadgeCheck, Bookmark } from 'lucide-react'
 import { cx } from '../lib/cx'
 import { ageLabel, hoursAgo } from '../lib/fresh'
-import { placeText, salaryText, TYPE_LABEL, workMode } from '../lib/labels'
+import { FIT_LABEL, placeText, salaryText, TYPE_LABEL, workMode } from '../lib/labels'
 import type { Reason } from '../lib/notForMe'
 import type { Scored } from '../lib/rank'
 import type { CompanyInfo, Job } from '../types'
@@ -66,7 +66,7 @@ export function JobRow({ job, company, now, saved, onSave, onHide, onOpen, score
           {place && ` · ${place}`}
           {' · '}
           <AgeLabel job={job} now={now} />
-          {brief && scored?.match && <span className="font-semibold text-ink-2 min-[400px]:hidden"> · {scored.match.score}% match</span>}
+          {brief && scored?.match && <span className="font-semibold text-ink-2 min-[400px]:hidden"> · {FIT_LABEL[scored.match.fit]}</span>}
         </p>
         {scored && <MatchLine scored={scored} brief={brief} />}
         {badges && !brief && (

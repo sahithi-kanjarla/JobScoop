@@ -146,7 +146,7 @@ it('asks for no more than it needs', () => {
   expect(m.externally_connectable).toEqual({ matches: ['https://sahithi-kanjarla.github.io/JobScoop/*'] })
   expect(m.content_scripts ?? m.web_accessible_resources).toBeUndefined()
   // Asked for one company at a time, never all at once (run.ts).
-  expect(m.optional_host_permissions).toEqual(['https://*.keka.com/*', 'https://*.zohorecruit.com/*', 'https://*.zohorecruit.in/*', 'https://*.zohorecruit.eu/*'])
+  expect(m.optional_host_permissions).toEqual(['https://*.keka.com/*', 'https://*.zohorecruit.com/*', 'https://*.zohorecruit.in/*', 'https://*.zohorecruit.eu/*', 'https://*.freshteam.com/*', 'https://apply.workable.com/*', 'https://careers.kula.ai/*'])
   expect(m.host_permissions.every((h: string) => /^https:\/\/(job-)?(boards|jobs)(\.eu)?\.(greenhouse\.io|lever\.co|ashbyhq\.com)\/\*$/.test(h))).toBe(true)
   expect(m.content_security_policy.extension_pages).toContain("connect-src 'none'")
 })

@@ -275,6 +275,46 @@ def test_zoho_recruit_reads_the_jobs_on_the_careers_page(client, fake_ats):
     assert bad.status == "not_found"  # a slug must be the whole host
 
 
+def test_zoho_reads_the_jobs_own_page_when_the_list_has_no_text(client, fake_ats):
+    host = "cheq.zohorecruit.in"
+    # Half of the sites send the list without these two.
+    fake_ats.edit[("zoho_recruit", host)] = lambda page: page.replace(
+        "Job_Description", "Hidden_1"
+    ).replace("Work_Experience", "Hidden_2")
+    c = company("zoho_recruit", host)
+    res = FETCHERS["zoho_recruit"](client, c, NOW, set())
+    assert res.status == "ok" and len(res.jobs) == 7
+    job = next(j for j in res.jobs if j.title == "Associate Product Manager")
+    assert "At CheQ, we\u2019re turning the chaos of credit" in job.description
+    assert "<" not in job.description and "\\" not in job.description
+    assert job.exp_stated == 1 and job.full_text
+    # Only for roles people here look for, and only once.
+    assert next(j for j in res.jobs if j.title == "Legal Consultant").description is None
+    pages = [u for u in fake_ats.calls if "/jobs/Careers/" in u]
+    assert len(pages) == 1
+    FETCHERS["zoho_recruit"](client, c, NOW, {job.id})
+    assert len([u for u in fake_ats.calls if "/jobs/Careers/" in u]) == 1
+
+
+def test_experience_box():
+    from pipeline.fetchers.base import stated_years
+
+    said = {"8-12 Years": 8, "2+": 2, "8 - 12": 8, "0 to 1 Year": 0, "15 Years +": 15}
+    said |= {"1-2 ( Post CA)": 1, "1\u20132 years": 1, "Fresher": 0, "6 months": 0, "18 months": 1}
+    said |= {"": None, "As per policy": None, "2025": None, "Min. 3 yrs": 3, "0 - 2 Y": 0}
+    assert {k: stated_years(k) for k in said} == said
+    assert stated_years(None) is None
+
+
+def test_keka_and_zoho_experience_boxes_are_read(client):
+    keka = FETCHERS["keka"](client, company("keka", "scimplify", "scimplify.com"), NOW, set())
+    assert all(j.exp_stated is not None for j in keka.jobs if "Trainee" not in j.title)
+    zoho = FETCHERS["zoho_recruit"](
+        client, company("zoho_recruit", "cheq.zohorecruit.in"), NOW, set()
+    )
+    assert [j.exp_stated for j in zoho.jobs] == [1, 1, 1, 1, 4, 6, None]
+
+
 def test_gem_reads_the_publish_date_not_the_last_edit(client):
     from pipeline.links import board_from_url
     from pipeline.verify import verify

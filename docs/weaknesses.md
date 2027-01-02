@@ -10,6 +10,11 @@ have in mind. Tick items off here as they are done.
   feed shows also keep (nearly) the whole posting, up to 8,000 characters.
 - [ ] **About 1 in 4 of the best 50 matches is still wrong** (docs/matching.md): senior posts that
   give no years, service firms that never say so, and roles beside the list.
+- [x] **Zoho jobs had no text.** 2,581 of 3,266 had no description, so no skills or years (2027-01-01). Half of the sites
+  leave it out of the list; now it is read from the job's own page for the roles people here look for. Checked on one live site
+  only (CheQ); the numbers after the first real run will tell how many others work the same way.
+- [ ] **The fit estimate is measured on 100 jobs read by one person**, with a made-up profile. 1 in 10 "Strong fit" was poor.
+- [ ] **Must-haves need a heading** such as "Requirements". Without one every skill the post names counts.
 - [ ] **Company facts are thin.** Many companies never say their funding, size or investors in a
   place we may read, so those lines say "Not known".
 - [ ] **"Not for me" reasons stay in one browser** and do not reach the Telegram alerts.
@@ -298,6 +303,18 @@ have in mind. Tick items off here as they are done.
 - [ ] **25 random new companies were read by hand**: no scams, no staffing agencies. An agency that
   neither says so in its name nor writes "our client" still gets through (GeekSoft Consulting
   might be one).
+
+## Looking for more companies (2027-01-01)
+
+- [x] **5,497 Greenhouse, Lever and Ashby boards without an India job in December were asked again**, and 211 new ones from
+  outscal/OpenJobs for the first time. Only 13 companies with 59 recent jobs open to India came out of it. These three systems are close to used up
+  for India; the daily run finds new ones as they appear.
+- [x] **A board whose website we could not prove was dropped even with jobs in India.** It is now listed by itself, without
+  that website, as "not verified yet".
+- [ ] **About 290 new boards wait for the daily run on GitHub** (137 on Lever, 156 on Workable, Teamtailor, Recruitee, Zoho, Freshteam
+  and Keka): the cloud session cannot open all their addresses. Most of that list is old, so expect few.
+- [ ] **Same name, other company.** Asking hiring systems for a board named like an Indian startup finds strangers ("even" is a US
+  music company, not the insurer), so only a board whose posts name the startup's own website would count.
 
 ## Quicker applying (2026-12-26)
 

@@ -132,6 +132,31 @@
     "selenium": "Selenium/Playwright"
   },
 
+  "_implies": "Someone who lists the first surely knows the others. Used only to judge fit, never to add a skill to a resume. Only plain cases.",
+  "implies": {
+    "React": ["JavaScript", "HTML/CSS"],
+    "Next.js": ["React", "JavaScript", "HTML/CSS"],
+    "React Native": ["React", "JavaScript"],
+    "Vue": ["JavaScript", "HTML/CSS"],
+    "Angular": ["JavaScript", "TypeScript", "HTML/CSS"],
+    "TypeScript": ["JavaScript"],
+    "FastAPI": ["Python", "REST APIs"],
+    "Django": ["Python"],
+    "Flask": ["Python"],
+    "Pandas": ["Python"],
+    "NumPy": ["Python"],
+    "Spring": ["Java"],
+    "PostgreSQL": ["SQL"],
+    "MySQL": ["SQL"],
+    "RAG": ["LLMs"],
+    "LangChain": ["LLMs"],
+    "LangGraph": ["LLMs"],
+    "PyTorch": ["Machine learning"],
+    "TensorFlow": ["Machine learning"],
+    "scikit-learn": ["Machine learning"],
+    "Deep learning": ["Machine learning"]
+  },
+
   "same_skill": [
     ["postgres", "postgresql"],
     ["mongo", "mongodb"],
@@ -245,7 +270,7 @@
     {"key": "gtm", "exclusive": true, "team": true, "label": "Go-to-market", "triggers": ["gtm", "go to market", "growth"], "also": ["marketing"], "title": "\\bgtm\\b|go[- ]to[- ]market|^growth\\b|growth (?:marketing|manager|lead|associate|analyst|specialist|intern|hacker)|business growth|\\bsales\\b|marketing|business development|\\bbdr\\b|\\bsdr\\b|account (?:executive|manager)|partnerships"},
     {"key": "data_engineering", "label": "Data engineering", "triggers": ["data engineer"], "title": "data engineer|data platform|analytics engineer|etl developer|big data"},
     {"key": "data_science", "label": "Data science", "triggers": ["data scien"], "title": "data scien|machine learning scientist"},
-    {"key": "ai", "label": "AI / ML", "triggers": ["ai", "llm", "ml", "machine learning", "genai", "nlp", "deep learning"], "title": "\\bai\\b|\\bllms?\\b|\\bml\\b|machine learning|\\bgen\\s?ai\\b|generative|\\bnlp\\b|deep learning|applied scientist|\\bagents?\\b|\\bagentic\\b|(?<!security )research engineer|\\brl\\b|computer vision|\\bmlops\\b"},
+    {"key": "ai", "label": "AI / ML", "triggers": ["ai", "llm", "ml", "machine learning", "genai", "nlp", "deep learning"], "title": "\\bai\\b|\\bllms?\\b|\\bml\\b|machine learning|\\bgen\\s?ai\\b|generative|\\bnlp\\b|deep learning|applied scientist|\\bagents? (?:engineer|developer|systems?|platform|builder|runtime|infrastructure)|(?:llm|voice|software|building|autonomous) agents?\\b|\\bagentic\\b|(?<!security )research engineer|\\brl\\b|computer vision|\\bmlops\\b"},
     {"key": "fullstack", "label": "Full-stack", "triggers": ["full stack", "fullstack"], "title": "full\\s?stack"},
     {"key": "backend", "label": "Backend", "triggers": ["backend", "back end"], "title": "back\\s?end|server[- ]side|\\bapi\\b|platform engineer|infrastructure engineer|distributed systems"},
     {"key": "frontend", "label": "Frontend", "triggers": ["frontend", "front end", "ui engineer"], "title": "front\\s?end|\\bui\\b|\\breact\\b|web developer"},
@@ -253,7 +278,7 @@
     {"key": "devops", "label": "DevOps / SRE", "triggers": ["devops", "sre", "site reliability", "cloud engineer"], "title": "devops|\\bsre\\b|site reliability|cloud engineer|infrastructure"},
     {"key": "security", "label": "Security", "triggers": ["security"], "title": "security"},
     {"key": "data_analyst", "exclusive": true, "label": "Data analyst", "triggers": ["data analyst", "business analyst"], "title": "data analyst|business analyst|analytics"},
-    {"key": "software", "label": "Software engineering", "triggers": ["software", "sde", "swe", "developer", "programmer"], "title": "software|\\bsde\\b|\\bswe\\b|developer|programmer|technical staff|\\bmts\\b|founding engineer|full\\s?stack|back\\s?end|front\\s?end"},
+    {"key": "software", "label": "Software engineering", "triggers": ["software", "sde", "swe", "developer", "programmer"], "title": "software|\\bsde\\b|\\bswe\\b|developer|(?<!music )programmer|technical staff|\\bmts\\b|founding engineer|full\\s?stack|back\\s?end|front\\s?end"},
     {"key": "customer_success", "exclusive": true, "label": "Customer success", "triggers": ["customer success", "client success", "customer experience"], "title": "customer success|client success|customer experience"},
     {"key": "hr", "exclusive": true, "also": ["recruiting"], "label": "Human resources", "triggers": ["hr", "human resource", "human resources", "people operations", "people ops", "talent"], "title": "\\bhr\\b|\\bhrbp\\b|human resources?|people (?:operations|ops|partner)|employee relations"},
     {"key": "finance", "exclusive": true, "label": "Finance and accounting", "triggers": ["finance", "financial", "accountant", "accounting", "accounts", "audit", "auditor", "tax", "taxation", "ca", "investment", "equity research", "banking"], "title": "accountant|accounting|accounts (?:executive|payable|receivable|assistant|officer)|(?<!housing )(?<!crop )(?<!vendor )financ(?:e|ial) (?:analy|associate|executive|manager|intern|controller|reporting|officer|planning)|\\baudit|\\btax(?:ation)?\\b|\\bfp&a\\b|treasury|investment (?:analyst|associate|banking)|equity research|credit analyst"},
@@ -285,8 +310,9 @@
   "experience_label": "^[^\\w\\n]*(?:(?:required|minimum|total|work|relevant|years? of|desired)\\s+)*experience(?:\\s+(?:required|level|needed|range))?\\s*[:\\-–—]+\\s*(?:min(?:imum)?\\.?\\s+)?(\\d{1,2})\\s*(?:\\+|(?:-|–|—|to)\\s*\\d{1,2})?\\s*\\+?\\s*(?:years?|yrs?)?\\b(?!\\s*(?:lpa|lakh|%|month))",
   "freshers_ok": "\\bfreshers?\\s*(?:/|,|or\\b|to\\s+\\d|(?:are\\s+)?(?:welcome|can (?:also )?apply|may apply))|open to freshers",
   "seasoned_pattern": "\\b(?:seeking|looking for|hiring|need|we want) (?:an? |our (?:next )?)?(?:highly |very )?(?:experienced|seasoned|senior|expert|veteran)\\b|\\bseasoned (?:[\\w-]+ ){0,3}(?:engineer|developer|professional|analyst|scientist)\\b",
+  "proven_pattern": "\\bproven (?:[\\w-]+ ){0,2}(?:experience|expertise|track record)|\\btrack record of (?:\\w+ ){0,2}(?:taking|building|delivering|shipping|designing|leading|developing)|\\bextensive (?:[\\w-]+ ){0,2}experience|\\bdeep expertise\\b",
   "mba_pattern": "\\bMBA (?:graduates?|students?|degree|required|freshers?|from|in|or (?:equivalent|PGDM))|\\bpursuing an? MBA\\b|\\b(?:MBA|PGDM)\\s*/\\s*(?:PGDM|MBA)\\b",
-  "fresher_pattern": "\\bfreshers?\\b|\\bnew\\s*grad(?:uate)?s?\\b|recent graduates?|no (?:prior )?experience (?:required|needed)|\\b0\\s*(?:-|–|to)\\s*[12]\\s*(?:years?|yrs?)|entry[- ]level|early[- ]career",
+  "fresher_pattern": "\\bfreshers?\\b|\\bnew\\s*grad(?:uate)?s?\\b|recent graduates?|no (?:prior )?(?:professional |work )*experience (?:is )?(?:required|needed)|\\b0\\s*(?:-|–|to)\\s*[12]\\s*(?:years?|yrs?)|entry[- ]level(?! (?:experience|knowledge|understanding) (?:with|in|of))|early[- ]career",
 
   "fx_to_inr": {
     "_note": "Rough rates, only used to compare a stated salary with the pay floor. Update now and then.",

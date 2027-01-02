@@ -115,7 +115,12 @@ class FakeAts:
         if re.search(r"\.zohorecruit\.(com|in|eu)$", host) and path == "/jobs/Careers":
             page = FIX / "zoho_recruit" / f"{host}.html"
             fallback = FIX / "zoho_recruit" / "_not_found.html"
-            return httpx.Response(200, text=_read(page if page.exists() else fallback))
+            text = _read(page if page.exists() else fallback)
+            fn = self.edit.get(("zoho_recruit", host))
+            return httpx.Response(200, text=fn(text) if fn else text)
+        if re.search(r"\.zohorecruit\.(com|in|eu)$", host) and path.startswith("/jobs/Careers/"):
+            page = FIX / "zoho_recruit" / f"{host}.job.html"
+            return httpx.Response(200, text=_read(page)) if page.exists() else httpx.Response(404)
         if host == "api.gem.com":
             page = FIX / "gem" / f"{path.split('/')[3]}.json"
             if not page.exists():

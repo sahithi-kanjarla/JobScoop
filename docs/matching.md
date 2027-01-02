@@ -65,16 +65,38 @@ the app loads it only to look up a company named in a pasted post.
    `relocate_if_pay_at_least`.
 8. Stated pay under `pay_floor` (converted with the rough rates in `fx_to_inr`).
 
+## Fit estimate
+
+The app shows three steps, not a percentage: **Strong fit**, **Possible fit**, **A stretch**. They come from the posting
+and the profile only. Nobody can compute the chance of being shortlisted from that, so the app says so.
+
+| Step | When |
+|---|---|
+| A stretch | Asks 2+ years (for a fresher), level II, a manager title, "proven experience" or similar words; fewer than a third of the must-haves (unless it takes freshers); built around a tool you don't list; only for students; for another graduation year |
+| Strong fit | Takes freshers, and you have at least half of two or more must-haves (or enough of the skills it names) |
+| Possible fit | Everything else, also when the post is silent |
+
+**Must-have skills** (`pipeline/asks.py`, the feed's `must`) are those in the requirements part, without "nice to have" and "is
+a plus". A choice counts once: "Python, Java or Go" is met by any of them. A skill also covers what it surely
+includes (`implies` in `data/match_rules.json`): React means JavaScript. That is used to judge fit only, never in a resume.
+**Students and years** (`students`, `batch`) are read only for internships and graduate jobs: "currently pursuing", "2026 batch".
+
+**Years** come first from the box Keka and Zoho Recruit have for it, then from the text.
+
 ## Score (0-100)
 
 | Part | Points |
 |---|---|
 | Role: primary / also fine / fresher-only | 35 / 22 / 18 |
-| Skills the post mentions that you have (3 or more = full) | up to 25 (10 when the post names none) |
+| Must-haves: half for the share you have, half for having three or more | up to 25 |
+| No must-haves listed: skills it names that you have (3 or more = full) | up to 22 (10 when it names none, 2 when it has no text we can read) |
 | A skill of yours the rules don't know, named in the title | counts like the others |
 | Title built around a tool you don't list ("PHP Developer") | -15 |
-| Level: fresher-friendly / junior title only / 1 year / silent / 2 years | 10 / 8 / 7 / 5 / 2 |
-| A manager or lead title that gives no years, for a fresher whose role is not a manager's | -13 |
+| Level: fresher-friendly / junior title only / 1 year / silent / 2 years | 12 / 8 / 6 / 4 / 0 |
+| A manager or lead title without years, level II, or asks for an experienced person | -8 |
+| For your graduation year / for another year / only for students | +3 / -20 / -8 |
+| Strong fit | +8 |
+| A stretch | the total so far x 0.75 |
 | Place: preferred remote scope (first, second) / preferred city / India-based remote / other | 10, 9 / 8 / 7 / 2-5 |
 | Domain in `best_fit_domains` | 10 |
 | Freshness: under 6h / 24h / 48h | 5 / 4 / 2 |
@@ -120,6 +142,24 @@ The commonest mistake before was the years: the smallest number in the post was 
 years of software, 1+ with React" counted as 1. The first requirement counts now. The 13 that
 are still wrong: posts that give no years but read as senior, service firms that never say so,
 and roles beside the list (DevOps, PHP, operations).
+
+## Measured on labelled jobs, 2027-01-01
+
+100 real postings that the old rules accepted for `profile.example/` (plus "Founder's Office"): the old top 50 and 50 picked at
+random from the rest. Each was read and marked good (13), a stretch (38) or poor (49). Half were used to tune the
+rules, the other half only to check. nDCG compares an order with the perfect one (1.0).
+
+| | Old rules | New rules |
+|---|---|---|
+| Order of all 100 (nDCG at 20) | 0.55 | 0.78 |
+| The 50 not used for tuning (nDCG at 10) | 0.58 | 0.79 |
+| Top 20: good / a stretch / poor | 5 / 12 / 3 | 7 / 12 / 1 |
+
+Of the 10 called "Strong fit", 6 were good, 3 a stretch and 1 poor. None of the 13 good ones was called "A stretch".
+On the live list the same day, jobs asking 2+ years in the top 50 went from 14 to 0.
+
+**What this does not prove:** one reader marked them, mostly from the requirements part; 13 good ones is a small number; the profile is
+made up; only jobs with a readable text were marked. Run it again with `python -m pipeline.tools.match_quality`.
 
 ## Company facts
 

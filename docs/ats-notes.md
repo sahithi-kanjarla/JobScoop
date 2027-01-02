@@ -93,7 +93,7 @@ Checked live 2026-12-21 (scimplify, bondada, dashtech, nhpl, perceptyne).
   `/careers/api/embedjobs/default/active/<portal id>` with the same shape).
 - Fields: `id`, `title`, `description` (HTML), `excerpt`, `departmentName`,
   `jobLocations[]` (`name`, `city`, `state`, `countryName`), `jobType` (number, meaning
-  not documented: classify from the title), `experience`, `salaryRange`
+  not documented: classify from the title), `experience` ("2-4 Years", "8+": used for the years asked), `salaryRange`
   (`minimum`, `maximum`, `currency`; zeros mean not shown), `salaryRangeFormat`,
   `publishedOn` (ISO, UTC, 1-7 fraction digits), `publishedSinceDays`, `skillNames`.
 - Job page: `/careers/jobdetails/<id>`.
@@ -136,6 +136,10 @@ Checked live 2026-12-22 (seekho, sakana-ai, semios; hubspot-1 has a board with n
   after six calls. So: one request every 2 seconds at most, and after a 429 the whole
   host pauses 60 s (more on each retry). A 429 is an error that is retried on a later
   run, never "gone". No ETag.
+
+**Application form** (read live 2027-01-02, deltaexchange): `/<slug>/j/<code>/apply/`, no account. Boxes are named by
+`aria-labelledby="<name>_label"`; hidden `city`, `postcode` and `country` boxes; `address` arrives filled with a guess from the visitor's connection;
+the resume is uploaded to Amazon S3 when chosen, and the page shows an error if that fails; Cloudflare's captcha script is loaded.
 
 ## Gem
 
@@ -190,6 +194,8 @@ startups (Acko, Plum, inFeedo, Avoma and others appear in Common Crawl).
   (hex), and the job says `"$1f"`.
 - Job page: `/<slug>/<id>-<title-slug>` (it also has JSON-LD). Unknown slug: 404.
 - robots.txt allows the pages and disallows `/api/`, so the API is not used.
+- **Application form** (read live 2027-01-02, plumhq): `/<slug>/<id>-<title>/apply/`, no account. `info.first_name` and so on, labels not
+  tied to their boxes, lists are react-select without a search box, the phone has a country menu, Google's captcha script is loaded.
 
 ## Oracle Recruiting
 
@@ -237,7 +243,7 @@ Workable job: 172,545 jobs, 145 MB packed. It answers 403 "compressed download r
 | JOIN (join.com) | the jobs sitemap is a Cloudflare block page, and its customers are small European firms |
 | iCIMS | the India portals seen in Common Crawl (Aon, Principal, Hexagon, Paychex) could not be reached from the machine used, so nothing is known yet |
 | BambooHR | `/careers/list` answers and robots.txt allows it, but the one board tried had no jobs, so its fields are unchecked, and few of its 3,167 companies in Common Crawl look Indian |
-| PyjamaHR | robots.txt allows `jobs.pyjamahr.com`, but it has no company list and Common Crawl refused more requests that day |
+| PyjamaHR | robots.txt allows `jobs.pyjamahr.com`, but it has no company list and Common Crawl refused more requests that day. Tried again 2027-01-01: the links we know carry a company code (`company_uuid`), and names alone gave 404 |
 | Zwayam, SpringRecruit | no company pages in the newest Common Crawl |
 | Darwinbox | bot check, see above |
 
@@ -348,6 +354,10 @@ because the dev container cannot reach these hosts.
   board's first fetch show "date unknown".
 - Some linked job pages carry no JobPosting (mesh: one of two). They are skipped. A board
   where more than a tenth of the job pages fail to load counts as an error.
+- **Application form** (read live 2027-01-01, ninjacart): on the job's own page, plain HTML `form[name=applicant_form]`, no account, hidden until Apply Now is pressed.
+  `applicant[lead_attributes[first_name]]` and so on; labels are not tied to their boxes; resume `#uploadFile` (sent to
+  `/jobs/leads/parse_resume` when chosen); one "Social Network and Web Links" box; the company's own questions as
+  `applicant[custom_field_attributes[...]]`; a visible Google captcha.
 - Unknown slug: 200 with a small page "We couldn't find ... claim it now". No jobs:
   200 with "No jobs found" and no job links. No ETag.
 
@@ -374,6 +384,11 @@ Checked live 2026-12-22 (cheq.zohorecruit.in: 7 jobs, drinkprime.zohorecruit.in:
   day it went on the careers site. That can only make a new job look older (a missed
   "fresh" tag), never make an old one look new, so we use it as the posted date.
 - `<input ... id="meta">` has `org_info.company_name` and `org_info.website`.
+- **Half of the sites leave `Job_Description` and `Date_Opened` out of the list** (2027-01-01: 243 of 449 sites had neither). The
+  job's own page has them in a script: `var jobs = JSON.parse('[{\x22Posting_Title\x22:...}]')`, one job, same field names,
+  plus `Salary` and `Zip_Code`. It is as big as the list (1.7 MB), so it is asked once, only for a new job open to India in software, data,
+  AI, product or a Founder's Office. Checked live on cheq; the sites without text could not be opened from the cloud.
+- `Work_Experience` ("1-3 years", "Fresher") is the employer's own box and is used for the years asked.
 - Job page: `https://<host>/jobs/Careers/<id>/<Title-With-Dashes>?source=CareerSite`.
 - Unknown name: 200 with a small error page that has no `jobs` input.
 - **Application form** (read live 2026-12-24, cheq): same address, drawn after pressing a button each company names itself.

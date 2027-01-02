@@ -1,8 +1,8 @@
 # Apply Helper
 
 It makes a resume for each job, fills the application form, and keeps a copy of what you sent.
-**You** read the form and press Submit, unless you choose "Submit for me". It works on Greenhouse, Lever, Ashby, Keka
-and Zoho Recruit forms.
+**You** read the form and press Submit, unless you choose "Submit for me". It works on Greenhouse, Lever, Ashby, Keka,
+Zoho Recruit, Freshteam, Workable and Kula forms.
 
 ## Update from the first version (do this once)
 
@@ -111,7 +111,7 @@ student and no saved answers, 7 could finish alone, 2 more after **Always right*
 and Ashby could not be read here.) Many ask about work permission, notice period or something of their
 own. The more answers you save and approve, the more can finish alone.
 
-**Keka and Zoho Recruit** always ask for letters from a picture, so you always press Submit there. The first time,
+**Keka, Zoho Recruit, Freshteam, Workable and Kula** have or may show a captcha, so you always press Submit there. The first time,
 Chrome asks if the helper may open that one company's address. On a page you opened yourself, click the JobScoop
 icon first, as on any company's own site.
 
@@ -159,6 +159,16 @@ approved answers help there, and those were empty in this test.
 phone, current employer, links, notice period, experience and expected pay in rupees. Left to you: gender, date of birth, the
 agreement, the captcha, menus such as job title, and Zoho's country code (it says which one to pick).
 
+**Freshteam, on one live form (Ninjacart, 2027-01-01, made-up details, sending blocked).** 4 of 5 required questions filled: resume,
+names, email; also phone and one link (your GitHub, else portfolio, marked "please check"). Left to you: the company's own question and the
+captcha. The form is hidden until you press **Apply Now** on the page; then the helper fills it. What the page does after the resume is attached (it may
+be read, and boxes filled) was not seen, because the cloud blocks some of its scripts.
+
+**Workable and Kula, on one live form of each (2027-01-02, made-up details, sending blocked).** Workable: 6 of 11 required, the other 5 were a
+letter, three essays and a pay question. It guesses your address from your internet connection, so that box is always "please check".
+Kula: 8 of 13; the phone's country code and drop-down lists with odd choices are left to you. **Recruitee** was looked at and not built: 89 jobs, 2 for
+beginners in software, and many companies show it on their own address, which the helper may not open.
+
 **On live forms (first version, sending blocked, nothing submitted):** Greenhouse 32 of 59, Lever 24 of 51,
 Ashby 23 of 40. The new version has not been run on live forms: see below.
 
@@ -171,6 +181,7 @@ The cloud this was built in cannot open the job sites, so these need one look on
 - **Yes, mark as applied** after one real application you want to send.
 - Keka: that the resume upload finishes. Sending was blocked in the test, so the upload was too.
 - Keka and Zoho Recruit at other companies: only Scimplify (Keka) and CheQ (Zoho) could be opened here.
+- Freshteam: that the boxes keep their answers after the resume is read. Needs helper 0.4.0: run `npm run build` and press the reload arrow.
 - Chrome's question about a company's address, when you press **Start filling**. Tests cannot click it.
 - "Submit for me": press **Start** on one job you want, and watch it. Check that it says **Sent** only when the site does. The
   words it looks for ("Thank you for applying" and similar) were not checked on the three systems' real pages.
@@ -183,7 +194,7 @@ The cloud this was built in cannot open the job sites, so these need one look on
 - `npm test`, `npm run test:browser` (saved forms), `npm run test:flow` (web app, helper and a practice
   form together), `npm run test:auto` (real submits, only on the practice form). Run `npm run build` in `web/` first. All offline.
 - A fork: `JOBSCOOP_SITE=https://you.github.io/JobScoop/ npm run build`.
-- New: Chrome may ask for one Keka or Zoho Recruit company address at a time (`optional_host_permissions`). The other manifest entries are `key` (the fixed id) and `externally_connectable`
+- New: Chrome may ask for one Keka, Zoho Recruit or Freshteam company address, or for Workable's or Kula's, at a time (`optional_host_permissions`). The other manifest entries are `key` (the fixed id) and `externally_connectable`
   (only the JobScoop page may send the helper messages). What could go wrong and what stops it:
   [apply-security.md](apply-security.md).
 

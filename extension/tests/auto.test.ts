@@ -81,7 +81,7 @@ describe('stop rules for a form', () => {
 })
 
 it('Keka and Zoho Recruit are never submitted, whatever the page shows', () => {
-  for (const id of ['keka:a:1', 'zoho_recruit:a.zohorecruit.in:1']) expect(whyNotThisForm(rows, fine, { ...pack, id }).join()).toMatch(/only you/)
+  for (const id of ['keka:a:1', 'zoho_recruit:a.zohorecruit.in:1', 'freshteam:a:1', 'workable:a:1', 'kula:a:1']) expect(whyNotThisForm(rows, fine, { ...pack, id }).join()).toMatch(/only you/)
 })
 
 describe('the page', () => {

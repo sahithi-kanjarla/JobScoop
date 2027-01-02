@@ -12,6 +12,10 @@ const runtime = (): Runtime | undefined => (globalThis as { chrome?: { runtime?:
 
 export class HelperError extends Error {}
 
+/** An older helper does not know the systems added since: say what to do about it. */
+export const plainError = (said: string): string =>
+  /hiring system is not supported/.test(said) ? 'Your Apply Helper is an older version that cannot fill this company’s form yet. Get the new one (see the Guide), or leave this job out.' : said
+
 /** Send one message. Null when the helper is not installed in this browser. */
 async function send<T extends Request['type']>(message: Extract<Request, { type: T }>): Promise<Replies[T] | null> {
   const rt = runtime()
@@ -31,7 +35,7 @@ async function send<T extends Request['type']>(message: Extract<Request, { type:
   })
   if (raw === undefined) return null
   const r = checkReply<T>(message.type as T, raw)
-  if (r.ok === false) throw new HelperError((r as Refused).error)
+  if (r.ok === false) throw new HelperError(plainError((r as Refused).error))
   return r as Replies[T]
 }
 

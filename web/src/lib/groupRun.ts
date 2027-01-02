@@ -56,7 +56,9 @@ export async function openInHelper(ready: Made[], profile: Profile | null, track
   const who = resumeHeader(loadTemplate(), loadBank()!, profile, loadContact()).name
   for (const m of ready) {
     const { job } = m.c
-    const { how } = await handOver({ job: { id: job.id, title: job.title, company: m.c.company, applyUrl: job.apply_url, country: jobCountry(job.locations) }, description: m.text, pdf: m.pdf!.bytes, name: who, letter: '', text: m.pdf!.text })
+    const { how } = await handOver({ job: { id: job.id, title: job.title, company: m.c.company, applyUrl: job.apply_url, country: jobCountry(job.locations) }, description: m.text, pdf: m.pdf!.bytes, name: who, letter: '', text: m.pdf!.text }).catch((e: Error) => {
+      throw new Error(`${job.title} at ${m.c.company}: ${e.message}`)
+    })
     if (how === 'no helper') throw new Error('The Apply Helper is not in this browser, or needs an update.')
     if (how === 'not supported') throw new Error(`The helper cannot open the form for ${job.title} at ${m.c.company}. Untick it.`)
   }

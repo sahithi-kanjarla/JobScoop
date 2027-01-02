@@ -1,21 +1,21 @@
 import { Ban, Users } from 'lucide-react'
 import { LEVEL_LABEL, type Competition } from '../lib/competition'
 import { cx } from '../lib/cx'
-import { whyWords } from '../lib/labels'
+import { FIT_LABEL, whyWords } from '../lib/labels'
 import type { Match } from '../lib/match'
 import type { Scored } from '../lib/rank'
 
 export function MatchPill({ match }: { match: Match }) {
-  const strong = match.ok && match.score >= 70
+  const strong = match.ok && match.fit === 'strong'
   return (
     <span
-      title={`Match score ${match.score} of 100`}
+      title={`Fit estimate ${match.score} of 100, from the posting and your profile. It is not your chance of being shortlisted.`}
       className={cx(
         'inline-flex h-[22px] items-center rounded-md px-2 text-xs font-semibold whitespace-nowrap tabular-nums',
         !match.ok ? 'border border-dashed border-line-strong text-faint' : strong ? 'bg-ink text-white' : 'bg-subtle text-ink',
       )}
     >
-      {match.score}% match
+      {FIT_LABEL[match.fit]}
     </span>
   )
 }

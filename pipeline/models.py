@@ -125,6 +125,8 @@ class Job(Model):
     skills: list[str] | None = None
     domains: list[str] | None = None
     exp_min: int | None = None  # years asked; 0 = freshers welcome; None = not stated
+    # Years from a box of their own on the hiring system ("2-4 Years" on Keka and Zoho Recruit).
+    exp_stated: int | None = None
     # The whole posting, only between fetching a recent job and reading its facts. Never saved.
     full_text: str | None = Field(default=None, exclude=True, repr=False)
 

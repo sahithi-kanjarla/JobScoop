@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass, field
 
 from pipeline import company_facts, company_type
+from pipeline.asks import Asks, read_asks
 from pipeline.models import Company, Job
 from pipeline.rules import Rules, load_rules
 
@@ -101,6 +102,15 @@ def is_whole(description: str | None) -> bool:
 
 
 def job_facts(job: Job) -> JobFacts:
+    """The facts of the posting, with the years from the system's own experience box first: the
+    employer filled it in for this. Only "freshers welcome" in the text beats it."""
+    facts = _text_facts(job)
+    if job.exp_stated is not None and facts.exp_min != 0:
+        facts.exp_min = job.exp_stated
+    return facts
+
+
+def _text_facts(job: Job) -> JobFacts:
     """Read once and kept; the years are read again while the whole posting is at hand, so a
     better rule helps jobs we already have."""
     if job.skills is not None:
@@ -121,12 +131,19 @@ def job_facts(job: Job) -> JobFacts:
     return JobFacts(skills=skills_in(text, rules), domains=domains_in(text, rules), exp_min=exp)
 
 
+def asks_of(job: Job) -> Asks:
+    """Must-have skills, and whether it is only for students or one year, from its saved text."""
+    early = job.type in ("new_grad", "internship")
+    return read_asks(job.description, early) if job.description else Asks()
+
+
 def hints(job: Job) -> dict:
     """What the posting asks for in words: an experienced person (with no number of years),
     or an MBA."""
     rules, text = load_rules(), job.description or ""
     out = {}
-    if rules.seasoned.search(text[:1500]) and job.type not in ("new_grad", "internship"):
+    asks = rules.seasoned.search(text[:1500]) or rules.proven.search(text)
+    if asks and job.type not in ("new_grad", "internship"):
         out["seasoned"] = True
     if rules.mba.search(text) and not re.search(r"\bB\.?\s?Tech|\bB\.?E\b|engineering", text, re.I):
         out["mba"] = True

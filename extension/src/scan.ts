@@ -3,7 +3,7 @@ import type { Kind, Question } from './types.ts'
 const ASHBY = '.ashby-application-form-container'
 const BOX = [
   '.ashby-application-form-field-entry', '[data-field-path]', '.application-question', '.field-wrapper',
-  '.crc-form-row[class*="crc-rec-form_"]', '#resume-droppable', '[role="radiogroup"]', 'fieldset', '[class*="formField" i]', '.field', '.form-group',
+  '.crc-form-row[class*="crc-rec-form_"]', '#resume-droppable', '.application-btn .resume-upload', '[role="radiogroup"]', 'fieldset', '[role="group"]:has(> label[id$="-label"])', '[class*="formField" i]', '.field', '.form-group',
 ].join(',')
 
 export const clean = (s: string | null | undefined): string => (s ?? '').replace(/\s+/g, ' ').trim()
@@ -25,7 +25,9 @@ export const exactKey = (s: string): string =>
 /** Where the application form is, or null when this page (or frame) has none. A page may have
  *  other forms (newsletter, search), so it must ask for a file and an email or name. */
 export function findForm(doc: Document): HTMLElement | null {
+  // Freshteam's form is on the page but hidden until its Apply button is pressed: not ready yet.
   const looksRight = (el: Element): boolean =>
+    (!el.checkVisibility || el.checkVisibility()) &&
     !!el.querySelector('input[type="file"]') &&
     !!el.querySelector('input[type="email"], input[id*="email" i], input[name*="email" i], input[name*="name" i], crux-email-component')
   const ashby = doc.querySelector(ASHBY)
@@ -34,9 +36,11 @@ export function findForm(doc: Document): HTMLElement | null {
 }
 
 /** False for boxes a person cannot see: sites hide some to catch bots. */
-function seen(el: HTMLElement): boolean {
+function seen(input: HTMLElement): boolean {
+  // A list without a search box has an invisible input (react-select): what counts is its frame.
+  const el = input.getAttribute('role') === 'combobox' && input.getAttribute('aria-readonly') === 'true' ? (input.closest<HTMLElement>('[class*="-control"]') ?? input) : input
   if (el.closest('[aria-hidden="true"]')) return false
-  if (el.tabIndex === -1 && el.getAttribute('role') !== 'combobox') return false
+  if (input.tabIndex === -1 && input.getAttribute('role') !== 'combobox') return false
   if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
     return false
   }
@@ -52,7 +56,7 @@ function byIds(el: Element, attr: string): string {
 const labelFor = (el: HTMLElement): HTMLElement | null => (el as HTMLInputElement).labels?.[0] ?? null
 
 const HEADINGS = [
-  '.ashby-application-form-question-title', '.crc-label-text', '.application-label .text', '.application-label', 'legend', '.upload-label', 'label',
+  '.ashby-application-form-question-title', '.link-label-title', '.crc-label-text', '.application-label .text', '.application-label', 'legend', '.upload-label', 'label',
 ]
 function headingOf(box: HTMLElement): HTMLElement | null {
   if (!box.matches(BOX)) return null // not a question's own box: a title in it may belong to another
@@ -65,10 +69,14 @@ function headingOf(box: HTMLElement): HTMLElement | null {
 
 /** The question in raw text, "required" marks included. */
 function rawLabel(el: HTMLElement, box: HTMLElement, group: boolean): string {
+  // Workable names each box by id; the label around it also holds hidden words of its icons.
+  const own = el.dataset.ui || el.id.startsWith('QA_') ? (el.getAttribute('aria-labelledby') ?? '').split(/\s+/)[0] : ''
+  const title = own.endsWith('_label') ? clean(el.ownerDocument.getElementById(own)?.textContent) : ''
+  if (title) return title
   if (group || (el as HTMLInputElement).type === 'file') {
     const outer = el.closest<HTMLElement>('[role="group"][aria-labelledby], [role="radiogroup"][aria-labelledby]')
     const named = outer ? byIds(outer, 'aria-labelledby') : ''
-    return named || clean(headingOf(box)?.textContent) || clean(el.getAttribute('aria-label')) || (group ? '' : clean(labelFor(el)?.textContent))
+    return named || clean(headingOf(box)?.textContent) || clean(el.getAttribute('aria-label')) || (group ? '' : clean(labelFor(el)?.textContent) || byIds(el, 'aria-labelledby'))
   }
   if (el.closest('.application-question')) return clean(headingOf(box)?.textContent)
   return (
@@ -156,7 +164,8 @@ export function scan(form: HTMLElement): Question[] {
   const all = form.querySelectorAll<HTMLElement>('input, textarea, select, .ashby-application-form-input-yesno, crux-picklist-component, crux-multi-select-component')
   for (const el of all) {
     if (el.closest('.ashby-application-form-autofill-pane')) continue // Ashby's own resume reader
-    const box = el.closest<HTMLElement>(BOX) ?? el.parentElement ?? el
+    // Freshteam puts its links in boxes inside the box that has the title.
+    const box = el.closest('.link-group')?.closest<HTMLElement>('.section-group') ?? el.closest<HTMLElement>(BOX) ?? el.parentElement ?? el
     if (el.tagName.startsWith('CRUX-')) {
       // Zoho's own menus are no form controls. Shown to the user, so none is forgotten.
       if (seen(el) || el.tabIndex === -1) add('other', [el], box, el.closest('.cnl-firstname-row') ? 'Title (Mr, Ms)' : clean(headingOf(box)?.textContent), [])

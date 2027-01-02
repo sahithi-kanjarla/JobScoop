@@ -28,6 +28,15 @@ MID_LEVEL = "level II, usually 2+ years"
 SEASONED = "the post asks for an experienced person"
 MANAGER = re.compile(r"\b(manager|mgr|head|lead)\b", re.I)
 MANAGES = "a manager or lead title, which often needs experience"
+STUDENTS = "for people still studying"
+NO_TEXT = "we could not read its description, so check it yourself"
+OTHER_BATCH = "for another graduation year"
+CAUTIONS = {MID_LEVEL, SEASONED, MANAGES, STUDENTS}
+CAUTION_STARTS = (OTHER_BATCH, "built around ")
+STRETCH = 0.75  # what is left of the score of a job that is a stretch
+STRONG = 8  # so that strong fits come before possible ones
+ENOUGH = 0.5  # share of the must-haves for a strong fit
+FEW = 0.34  # fewer than this share: a stretch
 US_PLACE = re.compile(r"\b(usa|united states|us)\b|,\s*[a-z]{2}\s*,\s*usa", re.I)
 INDIA = re.compile(
     r"\b(india|bengaluru|bangalore|hyderabad|mumbai|pune|gurugram|gurgaon|delhi|noida|"
@@ -47,6 +56,10 @@ class Match:
     why_not: str | None = None
     reasons: list[str] = field(default_factory=list)
     gaps: list[str] = field(default_factory=list)
+    # An estimate from the posting and the profile, never a chance of being shortlisted:
+    # "strong" | "possible" | "stretch".
+    fit: str = "possible"
+    missing: list[str] = field(default_factory=list)  # must-haves the profile does not show
 
 
 # ---------- roles ----------
@@ -289,15 +302,16 @@ def match(job: dict, company: dict, p: Profile, now: datetime, rules: Rules | No
     reasons: list[str] = []
     score = 0
     tier, phrase = role_fit(job.get("title", ""), p, rules)
+    skills = skill_part(job, p, rules)
     score += {"primary": 35, "also_fine": 22, "fresher_only": 18}.get(tier or "", 0)
     if phrase:
         reasons.append(f"{phrase} role")
     else:
         gaps.append("role outside your list")
-    s, r, g = skill_part(job, p, rules)
-    score, reasons, gaps = score + s, reasons + r, gaps + g
+    score, reasons, gaps = score + skills.points, reasons + skills.reasons, gaps + skills.gaps
     score += stack_part(job, p, rules, gaps)
     score += level_part(job, p, reasons, gaps)
+    score += class_part(job, p, now, reasons, gaps)
     score += place_part(job, company, p, reasons)
     score += domain_part(job, company, p, rules, reasons)
     score += fresh_part(job, now, reasons)
@@ -306,8 +320,13 @@ def match(job: dict, company: dict, p: Profile, now: datetime, rules: Rules | No
     if pay is not None and p.great and pay >= p.great.inr_year:
         score += 5
         reasons.append(f"pays {lakh(p.great.inr_year)}+")
+    fit = fit_of(job, p, skills, gaps)
+    if fit == "stretch":
+        score = half_up(score * STRETCH)
+    elif fit == "strong":
+        score += STRONG
     score = max(0, min(100, score))
-    return Match(ok=why_not is None, score=score, why_not=why_not, reasons=reasons, gaps=gaps)
+    return Match(why_not is None, score, why_not, reasons, gaps, fit, skills.missing)
 
 
 def canon_skill(name: str, rules: Rules) -> str:
@@ -320,19 +339,102 @@ def canon_skill(name: str, rules: Rules) -> str:
     return name.strip()
 
 
-def skill_part(job: dict, p: Profile, rules: Rules) -> tuple[int, list[str], list[str]]:
-    mine = {canon_skill(s, rules) for s in p.skills}
+@dataclass
+class Skills:
+    points: int
+    reasons: list[str] = field(default_factory=list)
+    gaps: list[str] = field(default_factory=list)
+    missing: list[str] = field(default_factory=list)
+    share: float | None = None  # of the must-haves; None when the post does not list them
+
+
+_KNOWN: dict[tuple, frozenset[str]] = {}
+
+
+def half_up(x: float) -> int:
+    """Round as the browser does, so both give the same score."""
+    return int(x + 0.5)
+
+
+def known_skills(p: Profile, rules: Rules) -> frozenset[str]:
+    """Your skills, and what they surely include: React means JavaScript too."""
+    key = (tuple(p.skills), id(rules))
+    if key not in _KNOWN:  # asked for every job
+        mine = {canon_skill(s, rules) for s in p.skills}
+        _KNOWN[key] = frozenset(mine | {x for s in mine for x in rules.implies.get(s, ())})
+    return _KNOWN[key]
+
+
+def skill_part(job: dict, p: Profile, rules: Rules) -> Skills:
+    """Must-haves count when the post lists them; else every skill it names. "Python|Java" is
+    one must-have that either of them meets."""
+    mine = known_skills(p, rules)
     # A skill the rules don't know counts when the title itself names it.
     title = job.get("title", "")
     named = [s for s in sorted(mine) if s not in rules.skills and has_phrase(title, s)]
-    theirs = list(dict.fromkeys([*job.get("skills", []), *named]))
-    if not theirs:
-        return 10, [], []
-    hit = [s for s in theirs if s in mine]
-    missing = [s for s in theirs if s not in mine]
-    reasons = [f"matches {', '.join(hit[:3])}"] if hit else []
-    gaps = [f"gap: {', '.join(missing[:3])}"] if missing else []
-    return round(25 * min(1.0, len(hit) / 3)), reasons, gaps
+    must = [g.split("|") for g in job.get("must", [])]
+    asked = must or [[s] for s in job.get("skills", [])]
+    asked = asked + [[s] for s in named if [s] not in asked]
+    if not asked:
+        return Skills(2, gaps=[NO_TEXT]) if job.get("no_text") else Skills(10)
+    met = [next(s for s in g if s in mine) for g in asked if mine & set(g)]
+    missing = [" or ".join(g[:3]) for g in asked if not mine & set(g)]
+    out = Skills(0, share=len(met) / len(asked) if must else None)
+    enough = min(1.0, len(met) / 3)
+    if must:
+        out.points = half_up(25 * (0.5 * out.share + 0.5 * enough))
+        out.missing = missing
+        if met:
+            out.reasons.append(
+                f"has {len(met)} of {len(asked)} must-have skills: " + ", ".join(dict.fromkeys(met))
+            )
+    else:
+        out.points = half_up(22 * enough)
+        if met:
+            out.reasons.append(f"matches {', '.join(met[:3])}")
+    if missing:
+        out.gaps.append(f"gap: {', '.join(missing[:3])}")
+    return out
+
+
+def has_graduated(p: Profile, now: datetime) -> bool:
+    return bool(p.grad_year) and (now.year, now.month) >= (p.grad_year, 7)
+
+
+def class_part(job: dict, p: Profile, now: datetime, reasons: list[str], gaps: list[str]) -> int:
+    """Jobs for one graduation year, or only for people still studying."""
+    batch = job.get("batch") or []
+    if batch and p.grad_year:
+        if p.grad_year in batch:
+            reasons.append(f"for the {p.grad_year} batch")
+            return 3
+        gaps.append(f"{OTHER_BATCH} ({', '.join(map(str, batch))})")
+        return -20
+    if job.get("students") and has_graduated(p, now):
+        gaps.append(STUDENTS)
+        return -8
+    return 0
+
+
+def fit_of(job: dict, p: Profile, skills: Skills, gaps: list[str]) -> str:
+    """Three plain steps instead of a false percentage."""
+    exp = job.get("exp_min")
+    share = skills.share
+    warned = any(g in CAUTIONS or g.startswith(CAUTION_STARTS) for g in gaps)
+    few = share is not None and len(job.get("must", [])) >= 2 and share < FEW
+    if (
+        warned
+        or (few and not (p.is_fresher and fresher_friendly(job)))
+        or (p.is_fresher and exp is not None and exp >= 2)
+    ):
+        return "stretch"
+    level_ok = not p.is_fresher or fresher_friendly(job)
+    shown = share is not None and share >= ENOUGH and len(job.get("must", [])) >= 2
+    return "strong" if level_ok and (shown or _named_enough(job, skills)) else "possible"
+
+
+def _named_enough(job: dict, skills: Skills) -> bool:
+    return skills.share is None and skills.points >= 15
 
 
 def stack_part(job: dict, p: Profile, rules: Rules, gaps: list[str]) -> int:
@@ -340,7 +442,7 @@ def stack_part(job: dict, p: Profile, rules: Rules, gaps: list[str]) -> int:
     a poor fit however common the role: -15, unless it names one of yours too."""
     if not p.skills:
         return 0
-    mine = {canon_skill(s, rules) for s in p.skills}
+    mine = known_skills(p, rules)
     named = [name for name, pat in rules.skills.items() if pat.search(job.get("title", ""))]
     named = [n for n in named if n not in rules.broad_skills]
     if not named or mine & set(named):
@@ -356,11 +458,11 @@ def level_part(job: dict, p: Profile, reasons: list[str], gaps: list[str]) -> in
     if fresher_friendly(job):
         said = job.get("level") != "entry" or exp == 0 or job.get("type") == "new_grad"
         reasons.append("fresher friendly" if said else "junior title")
-        return 10 if said else 8
+        return 12 if said else 8
     if exp is None:
-        return -8 if {MID_LEVEL, SEASONED, MANAGES} & set(gaps) else 5
+        return -8 if {MID_LEVEL, SEASONED, MANAGES} & set(gaps) else 4
     gaps.append(f"asks {exp}+ years")
-    return 7 if exp == 1 else 2
+    return 6 if exp == 1 else 0
 
 
 def place_part(job: dict, company: dict, p: Profile, reasons: list[str]) -> int:

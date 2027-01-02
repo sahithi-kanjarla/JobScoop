@@ -65,7 +65,7 @@ export function Guide() {
           </p>
         </Part>
         <Part title="Optional: the Apply Helper">
-          <p>A Chrome extension for computers. It fills Greenhouse, Lever, Ashby, Keka and Zoho Recruit forms with your details. You check the form and press Submit. For a group of jobs you can let it submit for you, only after you turn that on in the helper.</p>
+          <p>A Chrome extension for computers. It fills Greenhouse, Lever, Ashby, Keka, Zoho Recruit, Freshteam, Workable and Kula forms with your details. You check the form and press Submit. For a group of jobs you can let it submit for you, only after you turn that on in the helper.</p>
           <ol className={steps}>
             <li>
               Open the <Out href={`https://github.com/${REPO}/releases`}>releases page</Out> and look for the Apply Helper zip. If there is none yet, <Out href={docs('apply-helper')}>this guide</Out> shows how to build it.

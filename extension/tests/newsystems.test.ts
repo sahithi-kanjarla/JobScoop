@@ -71,6 +71,73 @@ describe('Zoho Recruit', () => {
   })
 })
 
+describe('Freshteam', () => {
+  const job = { id: 'freshteam:ninjacart:1d8yS9-LquXv', applyUrl: 'https://ninjacart.freshteam.com/jobs/1d8yS9-LquXv/sales-hrbp' }
+  it('knows its pages', () => {
+    expect(formUrl(job)).toBe(job.applyUrl) // the form is on the job's own page
+    expect(isPageOf(job.applyUrl, job)).toBe(true)
+    expect(isPageOf('https://other.freshteam.com/jobs/1d8yS9-LquXv/sales-hrbp', job)).toBe(false)
+    expect(isPageOf('https://ninjacart.freshteam.com/jobs/0bdmJtWXfWSR/x', job)).toBe(false)
+    expect(keyFromUrl('https://ninjacart.freshteam.com/hire/jobs/1')).toBeNull() // where its staff work
+  })
+  it('fills the basics, one link, and leaves the company question', async () => {
+    page('freshteam')
+    const rows = await fill({ ...ASHA, github: 'https://github.com/asha-example' })
+    expect(rows.find((r) => r.kind === 'file')).toMatchObject({ status: 'filled', value: 'asha.pdf', required: true })
+    for (const [label, v] of [['First Name', 'Asha'], ['Last Name', 'Example'], ['Email', 'asha@example.com'], ['Mobile', '+91 90000 00000']]) {
+      expect(get(rows, label), label).toMatchObject({ status: 'filled', value: v })
+    }
+    expect(get(rows, 'First Name')?.required).toBe(true)
+    expect(get(rows, 'Middle Name')?.status).toBe('optional')
+    expect(get(rows, 'Social Network and Web Links')).toMatchObject({ status: 'check', value: 'https://github.com/asha-example' })
+    expect(rows.find((r) => r.label.startsWith('Referred by'))).toMatchObject({ status: 'needs', required: true })
+    expect(rows).toHaveLength(9)
+  })
+  it('stops at its captcha', () => {
+    page('freshteam')
+    expect(scan(findForm(document)!).some((q) => /captcha/i.test((q.controls[0] as HTMLInputElement).name))).toBe(false)
+  })
+})
+
+describe('Workable', () => {
+  const job = { id: 'workable:deltaexchange:C906F4C4EC', applyUrl: 'https://apply.workable.com/j/C906F4C4EC' }
+  it('knows its pages, and the short link of the same job', () => {
+    expect(formUrl(job)).toBe('https://apply.workable.com/deltaexchange/j/C906F4C4EC/apply/')
+    expect(isPageOf(formUrl(job), job)).toBe(true)
+    expect(isPageOf(job.applyUrl, job)).toBe(true)
+    expect(isPageOf('https://apply.workable.com/j/AAAAAAAAAA', job)).toBe(false)
+    expect(isPageOf('https://apply.workable.com/other/j/C906F4C4EC/apply/', job)).toBe(false)
+  })
+  it('fills the basics and never vouches for the address the site guessed', async () => {
+    page('workable')
+    const rows = await fill()
+    expect(get(rows, 'Resume')).toMatchObject({ status: 'filled', required: true })
+    for (const [l, v] of [['First name', 'Asha'], ['Last name', 'Example'], ['Email', 'asha@example.com']]) expect(get(rows, l), l).toMatchObject({ status: 'filled', value: v })
+    expect(get(rows, 'Phone')).toMatchObject({ status: 'check', note: 'Check the country code next to it' }) // the copy's menu still says +1
+    expect(get(rows, 'Address')).toMatchObject({ status: 'check', note: expect.stringMatching(/guessed this/) })
+    expect(rows.find((r) => /CTC details/.test(r.label))).toMatchObject({ status: 'needs', value: '' }) // three things in one box
+    expect(rows.filter((r) => r.status === 'needs')).toHaveLength(5)
+  })
+})
+
+describe('Kula', () => {
+  const job = { id: 'kula:plumhq:71898', applyUrl: 'https://careers.kula.ai/plumhq/71898-enterprise-am-associate' }
+  it('knows its pages', () => {
+    expect(formUrl(job)).toBe(`${job.applyUrl}/apply/`)
+    expect(isPageOf(formUrl(job), job)).toBe(true)
+    expect(isPageOf('https://careers.kula.ai/plumhq/718980-other/apply/', job)).toBe(false)
+    expect(keyFromUrl('https://careers.kula.ai/plumhq')).toBeNull()
+  })
+  it('fills the basics, and shows its drop-down lists', async () => {
+    page('kula')
+    const rows = await fill({ ...ASHA, noticePeriod: '' }) // a saved copy's list never opens
+    expect(rows.filter((r) => r.required)).toHaveLength(13)
+    for (const [l, v] of [['First name', 'Asha'], ['Email', 'asha@example.com'], ['LinkedIn URL', 'https://www.linkedin.com/in/asha-example']]) expect(get(rows, l), l).toMatchObject({ status: 'filled', value: v })
+    expect(get(rows, 'Phone')).toMatchObject({ status: 'check', value: '9000000000', note: expect.stringContaining('+91') })
+    expect(get(rows, 'Are you willing to come to office 5 days a week ?')).toMatchObject({ kind: 'combo', status: 'needs' })
+  })
+})
+
 it.each(['keka', 'zoho'])('%s: the captcha is never read or filled, and stops auto apply', async (n) => {
   page(n)
   expect(scan(findForm(document)!).some((q) => /captcha/i.test(q.label + (q.controls[0] as HTMLInputElement).name))).toBe(false)

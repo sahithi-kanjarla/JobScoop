@@ -64,6 +64,7 @@ def parse_job(raw: dict, company: Company, slug: str, now: datetime) -> Job:
         posted_at=parse_date(raw.get("publishedOn")),
         department=raw.get("departmentName"),
         description=html_to_text(raw.get("description")) or raw.get("excerpt"),
+        experience=raw.get("experience"),
         salary=_salary(raw.get("salaryRange"), raw.get("salaryRangeFormat")),
     )
 

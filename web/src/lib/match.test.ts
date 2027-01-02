@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import cases from '../../../pipeline/tests/fixtures/match_cases.json'
+import labels from '../../../pipeline/tests/fixtures/match_labels.json'
 import type { CompanyInfo, Job } from '../types'
 import { competition } from './competition'
 import { features, learnFrom, nudge } from './learn'
@@ -25,6 +26,34 @@ describe('shared match cases (same as pipeline/tests/test_match.py)', () => {
       expect(m.score).toBeLessThanOrEqual(c.max_score ?? 100)
     })
   }
+})
+
+describe('jobs labelled by hand (pipeline/tests/fixtures/match_labels.json)', () => {
+  const now = new Date(labels.now)
+  const me = normalizeProfile(labels.profile).profile
+  it('gives the same score and fit as the pipeline', () => {
+    const ours = labels.rows.map((r) => matchJob(asJob(r.job), r.company as unknown as CompanyInfo, me, now)).map((m) => (m.ok ? [m.score, m.fit] : [null, null]))
+    expect(ours).toEqual(labels.rows.map((r) => [r.score, r.fit]))
+  })
+})
+
+describe('fit estimate', () => {
+  const me = normalizeProfile({ grad_year: 2026, roles: { primary: ['Software Engineer'] }, skills: ['React', 'PostgreSQL'] }).profile
+  const on = (job: object) => matchJob(asJob({ id: 'a:f:1', company_id: 'x.ai', title: 'Software Engineer', type: 'full_time', locations: ['Pune'], remote: 'onsite', remote_scope: 'unknown', ...job }), undefined, me, new Date('2027-01-01T00:00:00Z'))
+  it('counts must-haves, choices, and what a skill surely includes', () => {
+    const m = on({ exp_min: 0, must: ['JavaScript', 'SQL', 'Python|React', 'Docker'] })
+    expect(m).toMatchObject({ fit: 'strong', missing: ['Docker'] })
+    expect(m.reasons).toContain('has 3 of 4 must-have skills: JavaScript, SQL, React')
+    expect(on({ exp_min: 2, must: ['JavaScript', 'SQL'] }).fit).toBe('stretch')
+    expect(on({ must: ['Java', 'Kafka', 'AWS'] })).toMatchObject({ fit: 'stretch', missing: ['Java', 'Kafka', 'AWS'] })
+    expect(on({ must: ['JavaScript', 'SQL'] }).fit).toBe('possible') // the post does not say freshers are fine
+  })
+  it('knows jobs for another year, or only for students', () => {
+    expect(on({ type: 'internship', batch: [2028] }).gaps).toContain('for another graduation year (2028)')
+    expect(on({ type: 'internship', batch: [2026, 2027], students: true }).reasons).toContain('for the 2026 batch')
+    expect(on({ no_text: true, skills: [] })).toMatchObject({ fit: 'possible', gaps: ['we could not read its description, so check it yourself'] })
+    expect(on({ type: 'internship', students: true })).toMatchObject({ fit: 'stretch' })
+  })
 })
 
 describe('roles', () => {

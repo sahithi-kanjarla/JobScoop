@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
 from pipeline.company_type import classify, is_famous
-from pipeline.enrich import company_row, domains_in, job_facts, min_years, skills_in
+from pipeline.enrich import company_row, domains_in, job_facts, min_years, read_facts, skills_in
 from pipeline.models import Company, Job
 
 NOW = datetime(2026, 12, 21, tzinfo=UTC)
@@ -173,6 +173,37 @@ def test_recent_india_jobs_without_facts_are_fetched_again_once():
     assert jobs.unread(st, NOW) == [todo.id]  # its board did not answer this time
     st.boards["ashby:acme"].last_ok_at = NOW
     jobs.settle(st, [todo.id], NOW)
+    assert jobs.unread(st, NOW) == []
+
+
+def test_the_systems_own_experience_box_comes_first():
+    job = fetched().model_copy(update={"exp_stated": 1})
+    read_facts(job)
+    assert job.exp_min == 1 and job_facts(job).exp_min == 1
+    welcome = fetched(description="Freshers can apply. 3+ years is a plus.")
+    welcome.exp_stated = 2
+    assert job_facts(welcome).exp_min == 0
+
+
+def test_a_zoho_job_settled_without_text_is_asked_for_once_more():
+    from pipeline import jobs
+    from pipeline.fetchers.base import BoardResult
+    from pipeline.state import BoardState, State, merge
+
+    bare = fetched(description=None).model_copy(
+        update={"id": "zoho_recruit:acme.zohorecruit.in:1", "source": "zoho_recruit", "skills": []}
+    )
+    key = "zoho_recruit:acme.zohorecruit.in"
+    st = State(jobs={bare.id: bare}, boards={key: BoardState(first_ok_at=NOW, last_ok_at=NOW)})
+    assert jobs.unread(st, NOW) == [bare.id]
+    found = fetched().model_copy(update={"id": bare.id, "source": "zoho_recruit"})
+    found.full_text = LONG
+    board = BoardResult("zoho_recruit", "acme.zohorecruit.in", "ok", [found])
+    merge(st, [(company(), board)], NOW)
+    assert st.jobs[bare.id].skills == ["Kafka"] and jobs.unread(st, NOW) == []
+    # Still no text: settled for good.
+    st.jobs[bare.id] = bare
+    jobs.settle(st, [bare.id], NOW)
     assert jobs.unread(st, NOW) == []
 
 

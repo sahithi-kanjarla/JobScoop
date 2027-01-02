@@ -5,6 +5,7 @@
    - career-ops employer registry (CC BY 4.0, credited in THIRD_PARTY.md)
    - Brian's Job Search catalog (CC BY 4.0, credited in THIRD_PARTY.md): Oracle and Zoho
      Recruit boards, and the boards it places in India
+   - outscal/OpenJobs (MIT, credited in THIRD_PARTY.md): game and tech companies
    - Common Crawl's URL index: board pages seen on the open web
    - Workable's public feed: companies on Workable with a recent job in India
    - Hacker News "Ask HN: Who is hiring?" threads: founders posting their own jobs
@@ -49,6 +50,7 @@ from pipeline.fetchers.eightfold import TECH
 from pipeline.http import PoliteClient
 from pipeline.links import (
     NOT_SLUGS,
+    board_from_url,
     boards_in,
     boards_on_site,
     domain_of,
@@ -312,6 +314,37 @@ def catalog_leads(client: PoliteClient) -> list[Lead]:
     for lead in oracle:
         lead.name = lead.name or names.get(_oracle_host(lead.slug))
     return out
+
+
+# ---- source: outscal/OpenJobs --------------------------------------------------------
+
+# 12,144 game and tech companies with their hiring pages (MIT). Only the board links, names,
+# websites and countries are read.
+OPENJOBS = "https://raw.githubusercontent.com/outscal/OpenJobs/main/data/companies_v2.json"
+
+
+def openjobs_leads(client: PoliteClient) -> list[Lead]:
+    resp = client.get(OPENJOBS)
+    if resp.status != 200:
+        raise RuntimeError(f"HTTP {resp.status}")
+    out: dict[str, Lead] = {}
+    for row in resp.json():
+        links = [*(row.get("ats_links") or []), *(row.get("list_urls") or [])]
+        for ats, slug in dict.fromkeys(b for b in map(board_from_url, links) if b):
+            if ats not in SUPPORTED or not good_slug(slug.split("/")[0]):
+                continue
+            lead = Lead(ats, slug, sources=["openjobs"])
+            # Some rows pair a company with another one's board: its name and website count only
+            # when the board is called alike.
+            name, board = _plain(row.get("name") or ""), _plain(slug)
+            if name and (name in board or board in name):
+                lead.name = (row["name"] or "").strip()
+                site = domain_of(row.get("website") or "")
+                lead.website = f"https://{site}" if site and not _ignored(site) else None
+            if "India" in (row.get("countries") or []):
+                lead.sources.append("india:openjobs")
+            out.setdefault(lead.key, lead)
+    return list(out.values())
 
 
 # `discover --source` names whose leads carry another tag.
@@ -718,6 +751,7 @@ IGNORED_DOMAINS = {
     "ripplehire.com",
     "lobox.com",
     "opentrain.ai",
+    "outscal.com",
     "upwork.com",
     "fiverr.com",
     "crunchbase.com",
@@ -997,15 +1031,14 @@ def check_lead(
         return _board_only(client, lead, ats, slug, res, now)
     domain = registrable(domain_of(website))
     if not related(lead, domain) and not linked:
-        lead.status, lead.note = "no_proof", f"{domain} does not match the board name"
-        return CheckResult(lead)
+        why = f"{domain} does not match the board name"
+        return _no_proof(client, lead, ats, slug, res, now, why)
     if not linked:
         on_site = boards_on_site(client, f"https://{domain}")
         linked = any(a == ats and s.lower() == slug.lower() for a, s in on_site)
     exact = bool(lead.website) and _plain(registrable(domain).split(".")[0]) == _plain(slug)
     if not linked and domain not in text and not exact:
-        lead.status, lead.note = "no_proof", f"jobs never mention {domain}"
-        return CheckResult(lead)
+        return _no_proof(client, lead, ats, slug, res, now, f"jobs never mention {domain}")
     lead.status = "added"
     how = "guessed, verified" if guessed else "verified" if linked else "not verified yet"
     lead.note = f"{domain} ({how}, {len(res.jobs)} jobs)"
@@ -1081,6 +1114,20 @@ def _board_only(
         first_seen_at=now,
     )
     return CheckResult(lead, company, res.jobs)
+
+
+def _no_proof(
+    client: PoliteClient, lead: Lead, ats: str, slug: str, res, now: datetime, why: str
+) -> CheckResult:
+    """The website we were given is not proven to be this board's. The board is still some
+    company's own, so with a job for India it is listed by itself, without that website.
+    Never for a lead that began as a website: there the board may be another company's."""
+    if lead.ats != "site":
+        result = _board_only(client, lead, ats, slug, res, now)
+        if result.company:
+            return result
+    lead.status, lead.note = "no_proof", why
+    return CheckResult(lead)
 
 
 def board_is_theirs(lead: Lead, slug: str, text: str, jobs: int) -> bool:
