@@ -91,13 +91,13 @@ async function choose(q: Question, value: string, near: string): Promise<boolean
   const el = q.controls[0] as HTMLInputElement
   el.focus()
   if (q.kind === 'combo') {
-    const control = el.closest<HTMLElement>('.select__control') ?? el
+    const control = el.closest<HTMLElement>('.select__control, [class*="-control"]') ?? el
     control.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))
     control.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 }))
   }
-  setValue(el, value)
+  if (el.getAttribute('aria-readonly') !== 'true') setValue(el, value)
   // Lever starts its search on a key press. Always the last letter typed, never Enter.
-  for (const type of ['keydown', 'keyup']) el.dispatchEvent(new KeyboardEvent(type, { bubbles: true, key: value.slice(-1) }))
+  if (el.getAttribute('aria-readonly') !== 'true') for (const type of ['keydown', 'keyup']) el.dispatchEvent(new KeyboardEvent(type, { bubbles: true, key: value.slice(-1) }))
   let options: HTMLElement[] = []
   const at = await until(() => {
     options = openOptions(el)
@@ -134,7 +134,7 @@ interface Fitted { value: string; note: string }
 /** A phone box with the country code in a box of its own: the code there, the rest here. */
 export function phoneFor(q: Question, value: string, country: string): Fitted | null {
   const list = q.box.querySelector<HTMLSelectElement>('select.countryCode, select[name$=".countryCode"]')
-  const shown = q.box.querySelector('.flag-drop-code')
+  const shown = q.box.querySelector('.flag-drop-code, button[aria-label^="Select country"]')
   if (!list && !shown) return { value, note: '' }
   const digits = value.replace(/\D/g, '')
   if (!value.trim().startsWith('+')) return { value: digits, note: 'Check the country code next to it' }
@@ -272,7 +272,10 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
     if (old && a.do === 'yours') rows.set(id, row(q, 'yours', 'You answered this', old))
     else if (old && !wrong) {
       const same = a.do === 'fill' && exactKey(a.value) === exactKey(old)
-      rows.set(id, row(q, same ? 'filled' : 'kept', same ? '' : 'You had filled this: left as it was', old))
+      // Workable writes a city there by itself, guessed from the internet connection.
+      const guessed = !same && (q.controls[0] as HTMLElement).dataset.ui === 'address'
+      if (guessed) rows.set(id, row(q, 'check', 'The site guessed this from your internet connection, unless you wrote it: check it', old))
+      else rows.set(id, row(q, same ? 'filled' : 'kept', same ? '' : 'You had filled this: left as it was', old))
     } else if (a.do === 'fill') {
       const fitted = q.kind !== 'text' ? { value: a.value, note: '' } : a.value === details.phone && a.value ? phoneFor(q, a.value, details.country) : moneyFor(q, a.value)
       if (!fitted) {
@@ -286,6 +289,9 @@ export async function fillForm(doc: Document, store: Store, rightPage: () => boo
         ok = !!again && !read(again) && (await write(again, fitted.value, details.country))
       }
       const now = ok ? read(find(form, id) ?? q) : ''
+      // Workable's phone box picks the country from the number: make sure that it did.
+      const menu = a.value === details.phone ? (q.controls[0].closest('[data-ui="phone"]')?.querySelector('button[aria-label^="Change country"]')?.textContent ?? '').replace(/\D/g, '') : ''
+      if (ok && menu && a.value.trim().startsWith('+') && !a.value.replace(/\D/g, '').startsWith(menu)) fitted.note = 'Check the country code next to it'
       // A place list can hold the same city twice, under another state.
       const place = (q.kind === 'combo' || q.kind === 'lookup') && now.includes(',')
       if (ok) rows.set(id, row(q, a.sure && !place && !fitted.note && !wrong ? 'filled' : 'check', (wrong ? `It said “${old}”. Changed to what you told us` : '') || fitted.note || a.note || (place ? 'Check the state and country' : ''), now, a.do === 'fill' && !a.once))

@@ -1,6 +1,6 @@
 // Which job is a page about? Used by the web app and the extension, so both always agree.
 
-export const SYSTEMS = ['greenhouse', 'lever', 'ashby', 'keka', 'zoho_recruit', 'freshteam'] as const
+export const SYSTEMS = ['greenhouse', 'lever', 'ashby', 'keka', 'zoho_recruit', 'freshteam', 'workable', 'kula'] as const
 export type System = (typeof SYSTEMS)[number]
 
 const HOSTS: Record<System, RegExp> = {
@@ -10,12 +10,15 @@ const HOSTS: Record<System, RegExp> = {
   keka: /^[a-z0-9-]+\.keka\.com$/,
   zoho_recruit: /^[a-z0-9-]+\.zohorecruit\.(com|in|eu)$/,
   freshteam: /^[a-z0-9-]+\.freshteam\.com$/,
+  workable: /^apply\.workable\.com$/,
+  kula: /^careers\.kula\.ai$/,
 }
 
 /** Their forms have a captcha (letters in a picture, or Google's), so a person has to finish them. */
-export const NEEDS_PERSON: readonly System[] = ['keka', 'zoho_recruit', 'freshteam']
-/** These give every company an address of its own: the helper asks for that one address. */
-export const OWN_ADDRESS: readonly System[] = ['keka', 'zoho_recruit', 'freshteam']
+export const NEEDS_PERSON: readonly System[] = ['keka', 'zoho_recruit', 'freshteam', 'workable', 'kula']
+/** The helper asks Chrome for these addresses only when a ticked job needs one. Workable and Kula
+ *  have one address each; the others give every company its own. */
+export const OWN_ADDRESS: readonly System[] = ['keka', 'zoho_recruit', 'freshteam', 'workable', 'kula']
 
 /** A feed id like "lever:Sprinto:<uuid>", in the one spelling used to compare jobs. */
 export const jobKey = (id: string): string => id.toLowerCase()
@@ -63,6 +66,9 @@ export function keyFromUrl(url: string): string | null {
   }
   if (HOSTS.zoho_recruit.test(u.hostname)) return path[0] === 'jobs' ? make('zoho_recruit', u.hostname, path[2]) : null
   if (HOSTS.freshteam.test(u.hostname)) return path[0] === 'jobs' ? make('freshteam', u.hostname.split('.')[0], path[1]) : null
+  // /<company>/j/<code>. The short /j/<code> does not say whose job it is: see isPageOf.
+  if (HOSTS.workable.test(u.hostname)) return path[1] === 'j' ? make('workable', path[0], path[2]) : null
+  if (HOSTS.kula.test(u.hostname)) return make('kula', path[0], /^(\d+)(?:-|$)/.exec(path[1] ?? '')?.[1])
   return null
 }
 
@@ -73,6 +79,10 @@ export function isPageOf(url: string, job: { id: string; applyUrl: string }): bo
   if (key) return key === jobKey(job.id)
   const page = parse(url)
   const apply = parse(job.applyUrl)
+  if (page && systemOf(job.id) === 'workable' && HOSTS.workable.test(page.hostname)) {
+    const [j, code] = page.pathname.split('/').filter(Boolean)
+    return j === 'j' && !!code && code.toLowerCase() === job.id.split(':').pop()!.toLowerCase()
+  }
   if (!page || !apply || systemOf(job.id) !== 'greenhouse' || page.hostname !== apply.hostname) return false
   return once(page, 'gh_jid') === job.id.split(':').pop()
 }
@@ -84,6 +94,11 @@ export function formUrl(job: { id: string; applyUrl: string }): string {
   if (system === 'lever' && !base.endsWith('/apply')) return `${base}/apply`
   if (system === 'ashby' && !base.endsWith('/application')) return `${base}/application`
   if (system === 'keka') return base.replace(/\/careers\/jobdetails\//i, '/careers/applyjob/')
+  if (system === 'workable') {
+    const [, slug, code] = job.id.split(':')
+    return `https://apply.workable.com/${encodeURIComponent(slug)}/j/${encodeURIComponent(code)}/apply/`
+  }
+  if (system === 'kula' && !base.endsWith('/apply')) return `${base}/apply/`
   return job.applyUrl
 }
 

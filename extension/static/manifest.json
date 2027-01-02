@@ -26,7 +26,9 @@
     "https://*.zohorecruit.com/*",
     "https://*.zohorecruit.in/*",
     "https://*.zohorecruit.eu/*",
-    "https://*.freshteam.com/*"
+    "https://*.freshteam.com/*",
+    "https://apply.workable.com/*",
+    "https://careers.kula.ai/*"
   ],
   "content_security_policy": {
     "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'"

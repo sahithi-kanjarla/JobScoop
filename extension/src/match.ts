@@ -57,6 +57,7 @@ const RULES: Rule[] = [
   { key: 'yearsExperience', whole: /(what is )?(the |your )*total (years|number of years)( of)?( work| professional| relevant)? experience( in years)?|total( work)? experience( in years)?|experience in years|how many (total )?years of (total |work |professional )*experience do you have( in total)?/, check: 'Check the years' },
   { key: 'relocate', part: /\b(willing|open|able|ready)\b.*\brelocat/, check: 'Check the place this job is in' },
 ]
+const PARTS = { noticePeriod: /\bnotice period\b/i, expectedPay: /\b(expected|desired) (ctc|salary|compensation|pay)\b|\bectc\b/i, currentPay: /\b(current|present) (ctc|salary|compensation|pay)\b|\bcctc\b/i }
 export const NAMES: Record<Rule['key'], string> = {
   anyLink: 'GitHub or portfolio link',
   firstName: 'first name', lastName: 'last name', fullName: 'name', preferredName: 'preferred name',
@@ -215,6 +216,9 @@ export function answerFor(q: Question, store: Pick<Store, 'details' | 'answers' 
     const check = !mine.always && namesCompany(mine, store.company)
     return { do: 'fill', value: mine.answer, sure: !check, mine: true, once: check, note: check ? 'Your saved answer: check it fits this company' : 'Your saved answer' }
   }
+  // "Current CTC, expected CTC, notice period" in one box: one of them alone would look like the whole answer.
+  const parts = RULES.filter((r) => ['noticePeriod', 'expectedPay', 'currentPay'].includes(r.key) && PARTS[r.key as keyof typeof PARTS].test(q.label))
+  if (parts.length > 1) return { do: 'leave', note: 'Asks for more than one thing: please answer it yourself' }
   const edu = educationDate(q, details)
   if (edu) return 'missing' in edu ? { do: 'leave', note: `Add the ${NAMES[edu.missing]} in Settings` } : { do: 'fill', value: edu.value, also: edu.also, sure: true, note: '', fix: true }
   const known = work ?? experience(q, details) ?? livesIn(q, details)

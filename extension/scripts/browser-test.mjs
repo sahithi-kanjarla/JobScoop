@@ -12,7 +12,7 @@ const PAGES = {
   'https://jobs.ashbyhq.com/example/1/application': form('ashby'),
   'https://job-boards.greenhouse.io/example/jobs/1': form('greenhouse'),
   'https://job-boards.greenhouse.io/embed/job_app?for=example': practice,
-  'https://ninjacart.freshteam.com/jobs/0bdmJtWXfWSR/key-account-manager': form('freshteam'),
+  'https://ninjacart.freshteam.com/jobs/0bdmJtWXfWSR/key-account-manager': `<button type="button" id="show" onclick="document.getElementById('box').style.display='block'">Apply Now</button><div id="box" style="display:none">${form('freshteam')}</div>`,
   'https://jobs.lever.co/embedded': '<h1>A company page</h1><iframe width="900" height="800" src="https://job-boards.greenhouse.io/embed/job_app?for=example"></iframe>',
   'https://jobs.lever.co/nothing': '<h1>No form here</h1><form><input type="email"></form>',
 }
@@ -59,6 +59,10 @@ try {
   }
   { // Freshteam: one page with everything; its captcha and Submit stay untouched
     const { page, panel } = await start('https://ninjacart.freshteam.com/jobs/0bdmJtWXfWSR/key-account-manager')
+    // Hidden until its Apply button is pressed: filling it unseen would look like it worked.
+    assert.equal((await fill(panel)).rows.length, 0)
+    assert.equal(await page.inputValue('[id="applicant_lead_attributes[first_name]"]'), '')
+    await page.click('#show')
     const res = await fill(panel)
     assert.equal(await page.$eval('#uploadFile', (e) => e.files[0].name), 'Asha Example.pdf')
     assert.equal(await page.inputValue('[id="applicant_lead_attributes[first_name]"]'), 'Asha')

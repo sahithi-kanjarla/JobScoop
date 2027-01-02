@@ -24,6 +24,7 @@ const formLink = (u) => {
   if (/lever\.co/.test(u) && !url.endsWith('/apply')) return `${url}/apply`
   if (/ashbyhq\.com/.test(u) && !url.endsWith('/application')) return `${url}/application`
   if (/\.keka\.com/.test(u)) return url.replace('/jobdetails/', '/applyjob/')
+  if (/careers\.kula\.ai/.test(u) && !url.endsWith('/apply')) return `${url}/apply/`
   return u // a Zoho Recruit form shows only after a button, so it needs a person
 }
 const { context, panelFor, fill } = await open(links.filter((l) => !/greenhouse\.io|lever\.co|ashbyhq\.com/.test(l)).map((l) => `${new URL(l).origin}/*`))
@@ -35,6 +36,8 @@ await context.route(/^https?:/, (r) => {
   if (q.method() === 'GET' || q.method() === 'OPTIONS' || READS.test(q.url())) return r.continue()
   const name = `${q.method()} ${new URL(q.url()).host}${new URL(q.url()).search.match(/op=\w+/)?.[0] ?? ''}`
   blocked.set(name, (blocked.get(name) ?? 0) + 1)
+  // Workable's page breaks when its resume upload fails: tell it that it worked. Nothing is sent.
+  if (new URL(q.url()).host.startsWith('workable-application-form.s3.')) return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } })
   return r.abort()
 })
 await context.addInitScript(() => {
@@ -49,6 +52,9 @@ async function one(link) {
   try {
     await page.goto(formLink(link), { waitUntil: 'domcontentloaded', timeout: 30000 })
     await page.waitForTimeout(6000)
+    // Freshteam hides its form until this link is pressed. It only shows the form.
+    const show = page.locator('a[href="#applicant-form"]').first()
+    if (await show.count()) await show.click().then(() => page.waitForTimeout(1500))
     panel = await panelFor(page)
     const res = await fill(panel)
     if ((await page.title()) === 'SUBMITTED') submitted++

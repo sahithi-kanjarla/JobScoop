@@ -58,8 +58,9 @@ export async function openAndFill(item: Item, pack: JobPack, stopped: () => bool
   const tab = await chrome.tabs.create({ url: ownFormUrl(pack), active: true })
   if (tab.id === undefined) return { why: 'Chrome did not open the form' }
   const tabId = (item.tabId = tab.id)
-  // A Zoho page shows the job first. Its button has another name at every company.
-  const button = systemOf(pack.id) === 'zoho_recruit'
+  // Zoho and Freshteam show the job first, and the form after a button. On Zoho it has another
+  // name at every company; the helper never presses a button called Apply.
+  const button = ['zoho_recruit', 'freshteam'].includes(systemOf(pack.id)!)
   const frameId = await findFrame(tabId, button ? 9000 : 20_000, stopped)
   if (stopped()) return { why: 'You pressed Stop', stopped: true }
   if (frameId !== null) return fillTab(tabId, frameId, pack)

@@ -44,7 +44,7 @@ function address(id: string): string | null {
     case 'keka':
       return /^[a-z0-9-]+$/i.test(slug) ? `https://${slug.toLowerCase()}.keka.com/careers/api/jobs/default/active` : null
     default:
-      return null // Zoho Recruit and Freshteam do not let a browser ask
+      return null // the others do not let a browser ask
   }
 }
 

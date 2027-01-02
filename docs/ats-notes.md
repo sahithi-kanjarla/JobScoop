@@ -137,6 +137,10 @@ Checked live 2026-12-22 (seekho, sakana-ai, semios; hubspot-1 has a board with n
   host pauses 60 s (more on each retry). A 429 is an error that is retried on a later
   run, never "gone". No ETag.
 
+**Application form** (read live 2027-01-02, deltaexchange): `/<slug>/j/<code>/apply/`, no account. Boxes are named by
+`aria-labelledby="<name>_label"`; hidden `city`, `postcode` and `country` boxes; `address` arrives filled with a guess from the visitor's connection;
+the resume is uploaded to Amazon S3 when chosen, and the page shows an error if that fails; Cloudflare's captcha script is loaded.
+
 ## Gem
 
 Checked live 2026-12-23 (rootly: 12 jobs, unsiloed-ai: 3, gem: 1). Found on 18 YC websites.
@@ -190,6 +194,8 @@ startups (Acko, Plum, inFeedo, Avoma and others appear in Common Crawl).
   (hex), and the job says `"$1f"`.
 - Job page: `/<slug>/<id>-<title-slug>` (it also has JSON-LD). Unknown slug: 404.
 - robots.txt allows the pages and disallows `/api/`, so the API is not used.
+- **Application form** (read live 2027-01-02, plumhq): `/<slug>/<id>-<title>/apply/`, no account. `info.first_name` and so on, labels not
+  tied to their boxes, lists are react-select without a search box, the phone has a country menu, Google's captcha script is loaded.
 
 ## Oracle Recruiting
 
@@ -348,7 +354,7 @@ because the dev container cannot reach these hosts.
   board's first fetch show "date unknown".
 - Some linked job pages carry no JobPosting (mesh: one of two). They are skipped. A board
   where more than a tenth of the job pages fail to load counts as an error.
-- **Application form** (read live 2027-01-01, ninjacart): on the job's own page, plain HTML `form[name=applicant_form]`, no account.
+- **Application form** (read live 2027-01-01, ninjacart): on the job's own page, plain HTML `form[name=applicant_form]`, no account, hidden until Apply Now is pressed.
   `applicant[lead_attributes[first_name]]` and so on; labels are not tied to their boxes; resume `#uploadFile` (sent to
   `/jobs/leads/parse_resume` when chosen); one "Social Network and Web Links" box; the company's own questions as
   `applicant[custom_field_attributes[...]]`; a visible Google captcha.

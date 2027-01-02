@@ -52,7 +52,7 @@ needs a server; there are no analytics and no remote code.
 | `sidePanel` | Show the panel |
 | `storage` | Keep your details in this browser |
 | Greenhouse, Lever and Ashby addresses | Their forms only |
-| One Keka, Zoho Recruit or Freshteam company address (optional) | Fill that company's form in a group. Never asked for all at once. On Keka and Freshteam that address is also where its staff log in, so remove it later under the helper's **Site access** if you like |
+| One Keka, Zoho Recruit or Freshteam company address, Workable's and Kula's (optional) | Fill that company's form in a group. Never asked for all at once. On Keka and Freshteam that address is also where its staff log in, so remove it later under the helper's **Site access** if you like |
 | `externally_connectable` | Only the JobScoop page may send messages |
 
 ## Reviewed
